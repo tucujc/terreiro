@@ -279,6 +279,7 @@ const state = {
   mmSel: null,          // médium escolhido na tela "Meu médium"
   curSel: "",           // linhagem escolhida na tela da curimba
   ptCat: "all",         // filtro de linhagem dos pontos
+  ptSec: "all",         // filtro de seção dos pontos
   ptQuery: "",          // busca nos pontos
   ptFont: 20,           // tamanho da letra na leitura de pontos
   events: [],           // giras e festas
@@ -1655,11 +1656,23 @@ function curimbaView() {
 
 /* ---- Pontos (letras) ----------------------------------------------- */
 const ptCanEdit = () => isAdmin() || isCurimba();
-const ptSorted = () => state.points.slice().sort((a, b) => String(a.title).localeCompare(String(b.title), "pt-BR", { sensitivity: "base" }));
+const ptSorted = () => state.points.slice().sort((a, b) => {
+  const oa = typeof a.order === "number" ? a.order : Infinity;
+  const ob = typeof b.order === "number" ? b.order : Infinity;
+  if (oa !== ob) return oa < ob ? -1 : 1;
+  return String(a.title).localeCompare(String(b.title), "pt-BR", { sensitivity: "base" });
+});
+// Seções na ordem em que aparecem no caderno.
+function ptSections() {
+  const first = new Map();
+  ptSorted().forEach((p) => { if (p.section && !first.has(p.section)) first.set(p.section, true); });
+  return [...first.keys()];
+}
 function ptFiltered() {
   const q = norm(state.ptQuery);
   return ptSorted().filter((p) =>
     (state.ptCat === "all" || (state.ptCat === "_" ? !p.category : p.category === state.ptCat))
+    && (state.ptSec === "all" || p.section === state.ptSec)
     && (!q || norm(p.title).includes(q) || norm(p.lyrics).includes(q)));
 }
 function ptListHtml() {
@@ -1668,11 +1681,13 @@ function ptListHtml() {
   if (!list.length) return `<div class="card soft"><p class="text">${state.points.length ? "Nenhum ponto encontrado." : "Nenhum ponto cadastrado ainda."}</p></div>`;
   return `<p class="sub">${list.length} ${list.length === 1 ? "ponto" : "pontos"}</p><div>${list.map((p) => {
     const cat = CAT_BY_ID[p.category];
-    return `<a class="prow" href="#ponto/${esc(p.id)}"><span class="grow"><span class="name" style="display:block">${esc(p.title)}</span>${cat ? `<span class="sub" style="display:block">${esc(cat.label)}</span>` : ""}</span><span aria-hidden="true" style="color:var(--muted);font-size:18px">›</span></a>`;
+    const sub = [p.section, cat && cat.label !== p.section ? cat.label : ""].filter(Boolean).join(" · ");
+    return `<a class="prow" href="#ponto/${esc(p.id)}"><span class="grow"><span class="name" style="display:block">${esc(p.title)}</span>${sub ? `<span class="sub" style="display:block">${esc(sub)}</span>` : ""}</span><span aria-hidden="true" style="color:var(--muted);font-size:18px">›</span></a>`;
   }).join("")}</div>`;
 }
 
 function pointsView() {
+  if (state.ptSec !== "all" && state.pointsLoaded && !ptSections().includes(state.ptSec)) state.ptSec = "all";
   const used = CATS.filter((c) => c.id === state.ptCat || state.points.some((p) => p.category === c.id));
   const hasNone = state.points.some((p) => !p.category);
   const chip = (v, label) => `<button class="chipbtn" data-action="pt-cat" data-cat="${esc(v)}" aria-pressed="${state.ptCat === v}">${esc(label)}</button>`;
@@ -1683,6 +1698,8 @@ function pointsView() {
     <main class="main">
       <label for="pt-q" style="position:absolute;left:-9999px">Buscar pontos</label>
       <input class="input" type="search" id="pt-q" data-keep autocomplete="off" placeholder="Buscar por título ou trecho da letra" value="${esc(state.ptQuery)}">
+      ${ptSections().length ? `<label for="pt-sec" style="position:absolute;left:-9999px">Filtrar por seção</label>
+      <select class="input sm" id="pt-sec"><option value="all">Todas as seções</option>${ptSections().map((x) => `<option value="${esc(x)}"${state.ptSec === x ? " selected" : ""}>${esc(x)}</option>`).join("")}</select>` : ""}
       ${canEdit ? `<a class="btn outline small" href="#importar" style="align-self:flex-start">Importar vários pontos</a>` : ""}
       <div id="pt-list">${ptListHtml()}</div>
     </main>
@@ -1703,7 +1720,7 @@ function pointReaderView(id) {
   const next = idx >= 0 && idx < list.length - 1 ? list[idx + 1] : null;
   const cat = CAT_BY_ID[p.category];
   return `<div class="screen">
-    ${header(p.title, ptCanEdit() ? `<a class="iconbtn" href="#editar-ponto/${esc(p.id)}" aria-label="Editar ponto">${ICON.pencil}</a>` : "", cat ? cat.label : "Ponto")}
+    ${header(p.title, ptCanEdit() ? `<a class="iconbtn" href="#editar-ponto/${esc(p.id)}" aria-label="Editar ponto">${ICON.pencil}</a>` : "", [p.section, cat && cat.label !== p.section ? cat.label : ""].filter(Boolean).join(" · ") || "Ponto")}
     <main class="main">
       <div class="btns" style="align-items:center">
         <button class="btn ghost small" data-action="font" data-dir="-1" aria-label="Diminuir a letra">A−</button>
@@ -1735,7 +1752,7 @@ function pointFormView(id) {
     return `<div class="screen">${header("Ponto")}<main class="main"><div class="card soft"><p class="text">Este ponto não foi encontrado.</p></div>
       <a class="btn outline" href="#pontos">Voltar aos pontos</a></main>${nav("pontos")}</div>`;
   }
-  const p = existing || { title: "", category: state.ptCat !== "all" && state.ptCat !== "_" ? state.ptCat : "", lyrics: "" };
+  const p = existing || { title: "", category: state.ptCat !== "all" && state.ptCat !== "_" ? state.ptCat : "", section: state.ptSec !== "all" ? state.ptSec : "", lyrics: "" };
   return `<div class="screen">
     ${header(existing ? "Editar ponto" : "Novo ponto")}
     <form data-form="point" data-id="${esc(id || "")}" novalidate style="flex:1;min-height:0;display:flex;flex-direction:column">
@@ -1747,6 +1764,11 @@ function pointFormView(id) {
         <div class="field">
           <label for="p-cat">Linhagem</label>
           <select class="input" id="p-cat" name="category">${catSelectOptions(p.category)}</select>
+        </div>
+        <div class="field">
+          <label for="p-sec">Seção (opcional)</label>
+          <input class="input" id="p-sec" name="section" maxlength="60" autocomplete="off" list="sec-list" placeholder="Ex.: Defumação, Preces, Descarrego" value="${esc(p.section || "")}">
+          <datalist id="sec-list">${ptSections().map((x) => `<option value="${esc(x)}">`).join("")}</datalist>
         </div>
         <div class="field">
           <label for="p-lyrics">Letra</label>
@@ -1775,15 +1797,18 @@ function parsePoints(text, defaultCat) {
   const blocks = [];
   if (lines.some((l) => /^\s*#\s*\S/.test(l))) {
     let cur = null;
+    let section = "";
     lines.forEach((l) => {
+      const sec = l.match(/^\s*##\s*(.+?)\s*$/);
+      if (sec) { section = sec[1].slice(0, 60); cur = null; return; }
       const m = l.match(/^\s*#\s*(.+?)\s*$/);
-      if (m) { cur = { head: m[1], body: [] }; blocks.push(cur); } else if (cur) { cur.body.push(l); }
+      if (m) { cur = { head: m[1], body: [], section }; blocks.push(cur); } else if (cur) { cur.body.push(l); }
     });
   } else {
     let cur = [];
     const flush = () => {
       const first = cur.findIndex((x) => x.trim());
-      if (first >= 0) blocks.push({ head: cur[first].trim(), body: cur.slice(first + 1) });
+      if (first >= 0) blocks.push({ head: cur[first].trim(), body: cur.slice(first + 1), section: "" });
       cur = [];
     };
     lines.forEach((l) => { if (/^\s*-{3,}\s*$/.test(l)) flush(); else cur.push(l); });
@@ -1793,15 +1818,18 @@ function parsePoints(text, defaultCat) {
   blocks.forEach((b) => {
     let title = b.head;
     let category = defaultCat || "";
+    let section = b.section || "";
     const parts = b.head.split("|");
     if (parts.length > 1) {
       title = parts[0].trim();
-      const found = catByText(parts.slice(1).join("|"));
-      if (found) category = found.id; else if (parts.slice(1).join("|").trim()) out.unknownCats.push(parts.slice(1).join("|").trim());
+      const raw = parts[1].trim();
+      const found = raw ? catByText(raw) : null;
+      if (found) category = found.id; else if (raw) out.unknownCats.push(raw);
+      if (parts[2] && parts[2].trim()) section = parts[2].trim().slice(0, 60);
     }
     const lyrics = b.body.join("\n").trim();
     if (!title || !lyrics) { out.ignored++; return; }
-    out.points.push({ title: title.slice(0, 100), category, lyrics: lyrics.slice(0, 5000) });
+    out.points.push({ title: title.slice(0, 100), category, section, lyrics: lyrics.slice(0, 5000) });
   });
   return out;
 }
@@ -1810,6 +1838,8 @@ function importSummaryHtml(text, defaultCat) {
   const r = parsePoints(text, defaultCat);
   let h = `<strong>${r.points.length}</strong> ${r.points.length === 1 ? "ponto encontrado" : "pontos encontrados"}`;
   if (r.points.length) h += ": " + r.points.slice(0, 4).map((p) => esc(p.title)).join(", ") + (r.points.length > 4 ? "…" : "");
+  const secs = [...new Set(r.points.map((p) => p.section).filter(Boolean))];
+  if (secs.length) h += `. ${secs.length} ${secs.length === 1 ? "seção" : "seções"}`;
   if (r.ignored) h += `. ${r.ignored} sem título ou sem letra, será ignorado.`;
   if (r.unknownCats.length) h += `. Linhagem não reconhecida: ${esc([...new Set(r.unknownCats)].join(", "))} (ficará com a linhagem padrão).`;
   return h;
@@ -1823,8 +1853,10 @@ function importView() {
       <div class="main">
         <div class="card soft">
           <div class="label">COMO COLAR</div>
-          <p class="text">Cada ponto começa com uma linha que tem # e o título, seguida da letra. Para indicar a linhagem de um ponto, escreva depois do título: # Título | Oxóssi.</p>
-          <pre style="margin:0;font-family:inherit;font-size:13px;font-weight:600;background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:10px;white-space:pre-wrap"># Ponto de abertura | Oxóssi
+          <p class="text">Cada ponto começa com uma linha que tem # e o título, seguida da letra. Para indicar a linhagem de um ponto, escreva depois do título: # Título | Oxóssi. Para agrupar em seções (Preces, Defumação...), use uma linha com ## e o nome da seção: todos os pontos abaixo dela entram nessa seção, na ordem em que estão no texto.</p>
+          <pre style="margin:0;font-family:inherit;font-size:13px;font-weight:600;background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:10px;white-space:pre-wrap">## Pontos de abertura
+
+# Ponto de abertura | Oxóssi
 Primeira linha da letra
 Segunda linha da letra
 
@@ -2266,7 +2298,12 @@ async function savePoint(form) {
   if (!title) return fail("Escreva o título do ponto.");
   if (!lyrics) return fail("Escreva a letra do ponto.");
   errEl.hidden = true;
-  const payload = { title: title.slice(0, 100), category: CAT_BY_ID[category] ? category : "", lyrics: lyrics.slice(0, 5000) };
+  const section = String(data.get("section") || "").trim().slice(0, 60);
+  const payload = { title: title.slice(0, 100), category: CAT_BY_ID[category] ? category : "", section, lyrics: lyrics.slice(0, 5000) };
+  if (!id) {
+    const orders = state.points.map((x) => (typeof x.order === "number" ? x.order : 0));
+    payload.order = (orders.length ? Math.max(...orders) : 0) + 1;
+  }
   const btn = form.querySelector('button[type="submit"]');
   btn.disabled = true;
   try {
@@ -2293,7 +2330,7 @@ async function importPoints(form) {
   const defCat = String(new FormData(form).get("category") || "");
   const r = parsePoints(text, defCat);
   if (!r.points.length) return fail("Nenhum ponto encontrado. Confira se cada ponto tem um título (linha com #) e uma letra.");
-  const key = (p) => norm(p.title) + "|" + p.category;
+  const key = (p) => norm(p.title) + "|" + p.category + "|" + norm(p.section);
   const seen = new Set(state.points.map(key));
   const fresh = [];
   let dup = 0;
@@ -2304,9 +2341,12 @@ async function importPoints(form) {
   const btn = form.querySelector('button[type="submit"]');
   btn.disabled = true;
   try {
+    // A ordem do texto colado vira a ordem do caderno, depois dos pontos que já existem.
+    const orders = state.points.map((x) => (typeof x.order === "number" ? x.order : 0));
+    const base = orders.length ? Math.max(...orders) : 0;
     for (let i = 0; i < fresh.length; i += 400) {
       const batch = writeBatch(db);
-      fresh.slice(i, i + 400).forEach((p) => batch.set(doc(collection(db, "points")), { ...p, createdAt: serverTimestamp(), updatedAt: serverTimestamp() }));
+      fresh.slice(i, i + 400).forEach((p, k) => batch.set(doc(collection(db, "points")), { ...p, order: base + i + k + 1, createdAt: serverTimestamp(), updatedAt: serverTimestamp() }));
       await batch.commit();
     }
     toast(fresh.length + (fresh.length === 1 ? " ponto importado." : " pontos importados."));
@@ -2794,7 +2834,7 @@ document.addEventListener("click", (ev) => {
     case "pick-curimba":
       state.curSel = el.dataset.cat; lsSet("curSel", state.curSel); render();
       break;
-    case "goto-points": state.ptCat = el.dataset.cat; state.ptQuery = ""; location.hash = "#pontos"; break;
+    case "goto-points": state.ptCat = el.dataset.cat; state.ptSec = "all"; state.ptQuery = ""; location.hash = "#pontos"; break;
     case "pt-cat": state.ptCat = el.dataset.cat; render(); break;
     case "font":
       state.ptFont = Math.max(14, Math.min(40, state.ptFont + 2 * Number(el.dataset.dir)));
@@ -2856,6 +2896,12 @@ document.addEventListener("input", (ev) => {
 
 document.addEventListener("change", (ev) => {
   const el = ev.target;
+  if (el.id === "pt-sec") {
+    state.ptSec = el.value;
+    const box = document.getElementById("pt-list");
+    if (box) box.innerHTML = ptListHtml();
+    return;
+  }
   if (el.dataset && el.dataset.qty) {
     const it = state.items.find((i) => i.id === el.dataset.qty);
     const n = num(el.value);
