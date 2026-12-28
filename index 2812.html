@@ -1,0 +1,2900 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#D32F2F">
+<title>Terreiro</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/favicon.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Terreiro">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+:root{
+  --red:#D32F2F; --red-text:#B71C1C; --green:#17803D; --green-bg:#E6F4EA;
+  --yellow:#F2C411; --yellow-bg:#FFF6D6; --yellow-text:#4A3800;
+  --blue:#0A6E9C; --blue-bg:#E3F4FB; --blue-text:#0A5F87;
+  --amber:#B45309; --amber-bg:#FEF1E0; --amber-text:#8A4A0B;
+  --ink:#23272B; --ink-2:#3D4146; --muted:#5F646A;
+  --line:#E7E2DC; --surface:#F6F4F1; --white:#FFFFFF;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:'Nunito',system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--ink);background:var(--white);-webkit-text-size-adjust:100%}
+button,input,select{font-family:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+#app{height:100%;max-width:560px;margin:0 auto;background:var(--white)}
+.screen{height:100%;display:flex;flex-direction:column}
+.top{background:var(--red);color:#fff;padding:calc(14px + env(safe-area-inset-top,0px)) 20px 14px;display:flex;align-items:center;gap:12px;flex:none}
+.logo{width:48px;height:48px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;flex:none;overflow:hidden}
+.logo img{width:44px;height:44px;object-fit:contain}
+.grow{flex:1;min-width:0}
+.kicker{font-size:12px;font-weight:700;opacity:.97;line-height:1.25}
+.top h1{margin:0;font-size:22px;font-weight:800;line-height:1.2}
+.top .btn{flex:none}
+.main{flex:1;min-height:0;overflow-y:auto;padding:16px 20px 24px;display:flex;flex-direction:column;gap:12px}
+.nav{display:flex;border-top:1px solid var(--line);background:#fff;padding:6px 4px calc(10px + env(safe-area-inset-bottom,0px));flex:none}
+.nav a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:52px;text-decoration:none;color:var(--muted);font-size:11px;font-weight:700}
+.nav a[aria-current="page"]{color:var(--red);font-weight:800}
+.nav svg,.ic{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tabs{display:flex;border-bottom:1px solid var(--line);background:#fff;flex:none}
+.tabs a{flex:1;display:flex;align-items:center;justify-content:center;min-height:48px;text-decoration:none;font-size:14px;font-weight:700;color:var(--muted);border-bottom:3px solid transparent}
+.tabs a[aria-current="page"]{color:var(--red-text);font-weight:800;border-bottom-color:var(--red)}
+.card{border:1.5px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:8px;background:#fff}
+.card.soft{background:var(--surface);border-color:var(--surface)}
+.card.amber{background:var(--amber-bg);border-color:#E8B77A}
+.card.blue{background:var(--blue-bg);border-color:#9AD3EC}
+.card.yellow{background:var(--yellow-bg);border-color:var(--yellow)}
+.label{font-size:12px;font-weight:800;letter-spacing:.04em;color:var(--muted);margin:2px 0 0}
+.label.blue{color:var(--blue-text)} .label.amber{color:var(--amber-text)}
+.title{font-size:17px;font-weight:800;line-height:1.3;margin:0;overflow-wrap:anywhere}
+.name{font-size:16px;font-weight:800;margin:0;overflow-wrap:anywhere}
+.sub{font-size:13px;font-weight:600;color:var(--muted);margin:0;overflow-wrap:anywhere}
+.text{font-size:15px;font-weight:600;color:var(--ink-2);line-height:1.45;margin:0}
+.row{display:flex;align-items:center;gap:12px}
+.btns{display:flex;gap:8px}
+.btn{min-height:46px;border:0;border-radius:12px;padding:0 18px;font-size:15px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+.btn.primary{background:var(--red);color:#fff}
+.btn.green{background:var(--green);color:#fff}
+.btn.gold{background:var(--yellow);color:#3A2C00}
+.btn.ghost{background:#fff;color:var(--ink-2);border:1.5px solid var(--muted)}
+.btn.outline{background:#fff;color:var(--red-text);border:1.5px solid var(--red)}
+.btn.dashed{background:#fff;color:var(--red-text);border:1.5px dashed var(--red)}
+.btn.small{min-height:44px;font-size:14px;padding:0 14px}
+.btn.grow{flex:1}
+.btn[disabled]{opacity:.6;cursor:default}
+.btn.link{background:transparent;color:var(--red-text);padding:0 6px;min-height:44px;font-size:14px}
+.iconbtn{width:44px;height:44px;border:0;border-radius:12px;background:var(--surface);color:var(--ink-2);display:flex;align-items:center;justify-content:center;flex:none;text-decoration:none}
+.avatar{width:42px;height:42px;border-radius:50%;background:var(--surface);color:var(--ink-2);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px;flex:none;overflow:hidden}
+.avatar.gold{background:var(--yellow-bg);color:var(--yellow-text);border:1.5px solid var(--yellow)}
+.avatar.sm{width:32px;height:32px;font-size:14px}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.chip{display:inline-block;font-size:12px;font-weight:800;border-radius:999px;padding:3px 10px}
+.chip.owner{background:var(--yellow);color:#3A2C00;white-space:nowrap}
+.chip.admin{background:var(--yellow-bg);color:var(--yellow-text);border:1.5px solid var(--yellow);padding:2px 9px;white-space:nowrap}
+.chip.member{background:#EDE9E3;color:var(--ink-2);white-space:nowrap}
+.chip.count{background:var(--blue);color:#fff}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label,.field .lbl{font-size:14px;font-weight:800}
+.input{min-height:46px;width:100%;border:1.5px solid #C9C2B8;border-radius:12px;padding:0 14px;font-size:16px;font-weight:600;color:var(--ink);background:#fff}
+.input.sm{min-height:44px;font-size:15px}
+select.input{padding-right:8px}
+.center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:32px 24px;text-align:center}
+.center .big{width:132px;height:132px;border-radius:50%;background:#fff}
+.center h2{margin:0;font-size:22px;font-weight:800;line-height:1.25}
+.center .text{max-width:340px}
+.center form{width:100%;max-width:340px;text-align:left;display:flex;flex-direction:column;gap:12px}
+.gbtn{min-height:50px;width:100%;max-width:340px;border:1.5px solid #C9C2B8;border-radius:12px;background:#fff;color:var(--ink);font-size:16px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;gap:10px}
+.gbtn svg{width:22px;height:22px}
+.err{background:#FDE7E7;border:1.5px solid #E7A3A3;color:#7A1414;border-radius:12px;padding:10px 12px;font-size:14px;font-weight:700;width:100%;max-width:340px;text-align:left}
+.main .err{max-width:none}
+.note{font-size:13px;font-weight:600;color:var(--muted);max-width:340px;line-height:1.4}
+.list > .item{display:flex;flex-direction:column;gap:8px;padding:12px 0;border-bottom:1px solid var(--line)}
+.list > .item:last-child{border-bottom:0}
+.soon{display:flex;align-items:center;gap:10px;min-height:44px;font-size:15px;font-weight:700;color:var(--ink-2)}
+.soon .dot{width:10px;height:10px;border-radius:50%;background:var(--yellow);flex:none}
+.soon .dot.ok{background:var(--green)}
+.spin{width:36px;height:36px;border-radius:50%;border:4px solid var(--line);border-top-color:var(--red);animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.gicon{display:flex;align-items:center;justify-content:center;border-radius:50%;flex:none}
+.gi{width:58%;height:58%;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.kv{display:grid;grid-template-columns:92px 1fr;gap:4px 10px;margin:0;font-size:14px}
+.kv dt{font-weight:800;color:var(--muted)}
+.kv dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+.kv dd.empty{color:var(--muted);font-weight:600}
+.cats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.cat{display:flex;flex-direction:column;align-items:center;gap:4px;min-height:84px;padding:6px 2px;border:1.5px solid var(--line);border-radius:12px;background:#fff}
+.cat span.t{font-size:11px;font-weight:700;color:var(--ink-2);line-height:1.15;text-align:center}
+.cat[aria-pressed="true"]{border:2.5px solid var(--red);background:#FFF5F5;padding:5.5px 1.5px}
+.cat[aria-pressed="true"] span.t{font-weight:800;color:var(--ink)}
+.check{display:flex;align-items:center;gap:10px;min-height:44px;font-size:15px;font-weight:700;color:var(--ink)}
+.check input{width:22px;height:22px;accent-color:var(--red);flex:none}
+.chips{display:flex;gap:8px;padding:12px 20px;overflow-x:auto;border-bottom:1px solid var(--line);flex:none}
+.chipbtn{min-height:44px;flex:none;border:1.5px solid #D9D3CB;border-radius:999px;background:#fff;color:var(--ink-2);font-size:14px;font-weight:700;padding:0 16px}
+.chipbtn[aria-pressed="true"]{background:var(--red);border-color:var(--red);color:#fff;font-weight:800}
+.stockrow{display:flex;align-items:center;gap:12px;padding:10px 20px;border-bottom:1px solid var(--line);margin:0 -20px}
+.stockrow.alert{background:var(--amber-bg);border-bottom-color:#F0D4AE}
+.stocklink{text-decoration:none;color:inherit;display:block;min-height:44px}
+.badge{display:inline-block;background:var(--amber);color:#fff;font-size:11px;font-weight:800;border-radius:999px;padding:2px 8px;margin-bottom:2px}
+.qty{display:flex;align-items:center;gap:6px;flex:none}
+.qty .input{width:68px;min-height:44px;text-align:center;font-size:17px;font-weight:800;padding:0 4px}
+.stockrow.alert .qty .input{border-color:var(--amber);color:var(--amber-text)}
+.unit{font-size:14px;font-weight:700;color:var(--ink-2);min-width:26px}
+.progress{height:8px;border-radius:999px;background:#EDE9E3;overflow:hidden}
+.progress > div{height:100%;background:var(--green)}
+.panel{border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.panel.yellow{background:var(--yellow-bg);border:1.5px solid var(--yellow)}
+.panel.green{background:var(--green-bg);border:1.5px solid var(--green)}
+.panel .t{font-size:14px;font-weight:800}
+.qtyrow{display:flex;align-items:center;gap:8px}
+.qtyrow .input{width:84px;text-align:center;font-size:18px;font-weight:800}
+.step{width:44px;height:44px;border:1.5px solid #8A6A00;border-radius:12px;background:#fff;color:var(--yellow-text);font-size:24px;font-weight:800;line-height:1}
+.addrow{display:flex;gap:8px;align-items:center}
+.addrow .input{width:96px;flex:none}
+details.more{border:1.5px solid var(--line);border-radius:16px;padding:0 14px}
+details.more summary{min-height:48px;display:flex;align-items:center;font-size:15px;font-weight:800;color:var(--red-text);cursor:pointer}
+details.more[open]{padding-bottom:8px}
+.pbtn{min-height:44px;border:1.5px solid #C9C2B8;border-radius:12px;background:#fff;color:var(--ink-2);font-size:14px;font-weight:800;padding:0 14px}
+.pbtn[aria-pressed="true"].ok{background:var(--green);border-color:var(--green);color:#fff}
+.pbtn[aria-pressed="true"].no{background:#7A1414;border-color:#7A1414;color:#fff}
+.dayhead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.person{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:6px 0;border-top:1px solid var(--line)}
+.person .nm{flex:1;min-width:120px;font-size:15px;font-weight:700}
+textarea.input{min-height:70px;padding:10px 14px;resize:vertical}
+.avisos{border:1.5px solid var(--line);border-radius:16px;overflow:hidden;background:#fff}
+.aviso{display:flex;align-items:center;gap:10px;min-height:52px;padding:8px 14px;border-bottom:1px solid var(--line);text-decoration:none;color:var(--ink);font-size:14px;font-weight:700;line-height:1.3}
+.aviso:last-child{border-bottom:0}
+.aviso .dot{width:10px;height:10px;border-radius:50%;flex:none}
+.aviso .go{color:var(--muted);font-size:18px;flex:none}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.tile{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:98px;padding:10px 6px;border:1.5px solid var(--line);border-radius:16px;background:#fff;text-decoration:none;color:var(--ink);font-size:13px;font-weight:800;text-align:center;line-height:1.2}
+.tile .ti{width:46px;height:46px;border-radius:50%;background:#FDECEC;color:var(--red);display:flex;align-items:center;justify-content:center}
+.tile .bd{position:absolute;top:6px;right:8px;min-width:22px;height:22px;border-radius:999px;background:var(--red);color:#fff;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0 6px}
+.cbar{display:flex;gap:8px;padding:10px 20px;overflow-x:auto;border-bottom:1px solid var(--line);flex:none;background:#fff}
+.cchip{display:flex;align-items:center;gap:8px;min-height:50px;flex:none;border:1.5px solid #D9D3CB;border-radius:999px;background:#fff;color:var(--ink-2);font-size:15px;font-weight:700;padding:0 14px 0 6px}
+.cchip[aria-pressed="true"]{border:2.5px solid var(--red);background:#FFF5F5;color:var(--ink);font-weight:800;padding:0 13px 0 5px}
+.cchip .n{font-size:12px;font-weight:800;color:var(--muted)}
+.bigcard{border:1.5px solid var(--line);border-left-width:8px;border-radius:14px;padding:14px 16px;background:#fff}
+.big-guide{margin:0;font-size:26px;font-weight:800;line-height:1.2;overflow-wrap:anywhere}
+.big-medium{margin:4px 0 0;font-size:18px;font-weight:700;color:var(--ink-2)}
+.prow{display:flex;align-items:center;gap:10px;min-height:56px;padding:8px 0;border-bottom:1px solid var(--line);text-decoration:none;color:var(--ink)}
+.lyrics{white-space:pre-wrap;line-height:1.55;font-weight:600;overflow-wrap:anywhere}
+.linkrow{display:flex;gap:8px;align-items:center}
+.linkrow select{flex:1;min-width:0}
+.sticky-actions{display:flex;gap:10px;padding:12px 20px calc(14px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);background:#fff;flex:none}
+#toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:#fff;font-size:14px;font-weight:700;padding:10px 16px;border-radius:12px;max-width:90%;text-align:center;z-index:10;display:none}
+#toast.show{display:block}
+@media (prefers-reduced-motion:reduce){.spin{animation-duration:2.5s}}
+</style>
+</head>
+<body>
+<div id="app"><div class="screen"><div class="center"><div class="spin" role="status" aria-label="Carregando"></div></div></div></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+import {
+  getAuth, onAuthStateChanged, GoogleAuthProvider,
+  signInWithPopup, signInWithRedirect, signOut
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+import {
+  getFirestore, doc, getDoc, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot,
+  collection, query, where, serverTimestamp, writeBatch, increment, deleteField
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+/* ------------------------------------------------------------------ */
+/* Configuração                                                        */
+/* ------------------------------------------------------------------ */
+const OWNER_EMAIL = "almeida1710lucas@gmail.com";
+const TENT_NAME = "Tenda de Umbanda Caboclo Ubirajara e João Canoeiro";
+const BASE_HIERARCHY = ["PP", "MP", "Baba"];
+
+const onHosting = /\.(web\.app|firebaseapp\.com)$/.test(location.hostname);
+const firebaseConfig = {
+  apiKey: "AIzaSyAojHL_4ClroBP-K4gcWlQP_Z6xJlASXR8",
+  authDomain: onHosting ? location.hostname : "aldeia-de-ubirajara.firebaseapp.com",
+  projectId: "aldeia-de-ubirajara",
+  storageBucket: "aldeia-de-ubirajara.firebasestorage.app",
+  messagingSenderId: "477316508320",
+  appId: "1:477316508320:web:9c359133604e9c67c777c5"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+auth.languageCode = "pt-BR";
+const db = getFirestore(app);
+
+/* ------------------------------------------------------------------ */
+/* Categorias de guias (ícone e cores de cada entidade)                */
+/* ------------------------------------------------------------------ */
+const CATS = [
+  // Caboclos
+  { id: "ogum", kind: "caboclo", label: "Ogum", fg: "#1E4E9C", bg: "#E3ECFA",
+    svg: '<path d="M20 4L9 15"/><path d="M6.5 12.5l5 5"/><path d="M8 16l-4 4"/><path d="M20 4l-.5 4.5L15.5 4z"/>' },
+  { id: "oxossi", kind: "caboclo", label: "Oxóssi", fg: "#17703A", bg: "#E3F3E8",
+    svg: '<path d="M8 3a12 12 0 0 1 0 18"/><path d="M8 3v18"/><path d="M4 12h16"/><path d="M16 8l4 4-4 4"/><path d="M4 12l-1.5-2.5M4 12l-1.5 2.5"/>' },
+  { id: "xango", kind: "caboclo", label: "Xangô", fg: "#7A4A12", bg: "#F4E8D8",
+    svg: '<path d="M8 21V3"/><path d="M8 4h5c4 0 7 2 8 6-2 3-5 4-9 4H8"/>' },
+  { id: "obaluae", kind: "caboclo", label: "Obaluaê / Omolu", fg: "#4A3F3A", bg: "#ECE6E2",
+    svg: '<path d="M12 3v18"/><path d="M6 9h12"/>' },
+  { id: "oxum", kind: "caboclo", label: "Oxum", fg: "#8A6A00", bg: "#FFF3C4",
+    svg: '<circle cx="12" cy="9" r="6"/><path d="M12 15v6M9 21h6"/>' },
+  { id: "iemanja", kind: "caboclo", label: "Iemanjá", fg: "#0A6E9C", bg: "#DFF3FB",
+    svg: '<path d="M3 8c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/><path d="M3 13c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/><path d="M3 18c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/>' },
+  { id: "iansa", kind: "caboclo", label: "Iansã", fg: "#B3261E", bg: "#FBE4E2",
+    svg: '<path d="M13 2L5 14h6l-1 8 9-13h-6z"/>' },
+  { id: "nana", kind: "caboclo", label: "Nanã", fg: "#6B4A9C", bg: "#EEE5F8",
+    svg: '<path d="M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z"/>' },
+  { id: "quebra-galho", kind: "caboclo", label: "Quebra-Galho", fg: "#2F7D4F", bg: "#E6F4EA",
+    svg: '<path d="M12 21V8"/><path d="M12 14c-4 0-6-2-6-5 4 0 6 2 6 5z"/><path d="M12 10c4 0 6-2 6-5-4 0-6 2-6 5z"/>' },
+  { id: "caboclo-retorno", kind: "caboclo", label: "Caboclo do Retorno", fg: "#5F646A", bg: "#EDE9E3",
+    svg: '<path d="M4 12a8 8 0 0 1 14-5M20 12a8 8 0 0 1-14 5"/><path d="M18 3v4h-4M6 21v-4h4"/>' },
+  // Guias de consulta
+  { id: "exu", kind: "consulta", label: "Exu", fg: "#7A1414", bg: "#F8DEDE",
+    svg: '<path d="M12 3v18"/><path d="M6 4v4a6 6 0 0 0 12 0V4"/>' },
+  { id: "pombagira", kind: "consulta", label: "Pombagira", fg: "#A3185A", bg: "#FBE0EE",
+    svg: '<path d="M7 3h10c0 5-2 8-5 8S7 8 7 3z"/><path d="M12 11v9M8 21h8"/>' },
+  { id: "exu-mirim", kind: "consulta", label: "Exu Mirim", fg: "#B45309", bg: "#FEF1E0",
+    svg: '<path d="M12 3c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-4-1-6 1-10z"/>' },
+  { id: "marinheiro", kind: "consulta", label: "Marinheiro", fg: "#1E4E9C", bg: "#E3ECFA",
+    svg: '<circle cx="12" cy="5" r="2"/><path d="M12 7v14M7 11h10M5 15c0 3 3 6 7 6s7-3 7-6"/>' },
+  { id: "baiano", kind: "consulta", label: "Baiano", fg: "#8A6A00", bg: "#FFF3C4",
+    svg: '<path d="M3 16h18"/><path d="M6 16c0-6 3-9 6-9s6 3 6 9"/><path d="M6.5 13h11"/>' },
+  { id: "boiadeiro", kind: "consulta", label: "Boiadeiro", fg: "#7A4A12", bg: "#F4E8D8",
+    svg: '<path d="M6 3v9a6 6 0 0 0 12 0V3"/><path d="M6 3h3M15 3h3"/><path d="M9 9h.01M15 9h.01M12 16h.01"/>' },
+  { id: "cigano", kind: "consulta", label: "Cigano", fg: "#6B4A9C", bg: "#EEE5F8",
+    svg: '<circle cx="12" cy="10" r="6"/><path d="M7 20h10M9 16l-1 4M15 16l1 4"/>' },
+  { id: "baiano-ze", kind: "consulta", label: "Baiano de Zé", fg: "#C62828", bg: "#FDE3E3",
+    svg: '<rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1" fill="currentColor"/><circle cx="15" cy="9" r="1" fill="currentColor"/><circle cx="12" cy="12" r="1" fill="currentColor"/><circle cx="9" cy="15" r="1" fill="currentColor"/><circle cx="15" cy="15" r="1" fill="currentColor"/>' },
+  { id: "preto-velho", kind: "consulta", label: "Preto Velho", fg: "#3D4146", bg: "#ECE6E2",
+    svg: '<path d="M3 17h10a5 5 0 0 0 5-5V7"/><path d="M15 7h6v3h-6z"/>' },
+  { id: "ere", kind: "consulta", label: "Erê", fg: "#C2185B", bg: "#FCE4EF",
+    svg: '<circle cx="12" cy="9" r="6"/><circle cx="12" cy="9" r="2.5"/><path d="M12 15v7"/>' }
+];
+const CAT_BY_ID = Object.fromEntries(CATS.map((c) => [c.id, c]));
+const KIND_LABEL = { caboclo: "Caboclo", consulta: "Guia de consulta" };
+
+/* ------------------------------------------------------------------ */
+/* Estado                                                              */
+/* ------------------------------------------------------------------ */
+const state = {
+  loading: true,
+  user: null,
+  profile: null,        // users/{uid}
+  contact: undefined,   // contacts/{uid}; undefined = carregando, null = não existe
+  users: [],            // todos os cadastros (membros aprovados)
+  contacts: {},         // uid -> { email, phone } (só administradores)
+  links: {},            // mediumUid -> { cambones: [uid] }
+  guides: [],           // guias que a pessoa pode ver
+  guidesLoaded: false,
+  points: [],           // letras de pontos
+  pointsStarted: false,
+  pointsLoaded: false,
+  mmSel: null,          // médium escolhido na tela "Meu médium"
+  curSel: "",           // linhagem escolhida na tela da curimba
+  ptCat: "all",         // filtro de linhagem dos pontos
+  ptQuery: "",          // busca nos pontos
+  ptFont: 20,           // tamanho da letra na leitura de pontos
+  events: [],           // giras e festas
+  eventItems: [],       // pedidos das listas de cada gira
+  cleanings: [],        // datas da escala de limpeza
+  swaps: [],            // pedidos de troca
+  swapPanel: null,      // painel aberto na tela de limpeza: "impediment" ou "swap"
+  openDetails: {},      // datas com a lista de pessoas aberta (administrador)
+  items: [],            // estoque (só administradores)
+  restock: [],          // lista de reposição
+  meta: null,           // meta/stock: data da última revisão
+  filter: "all",        // filtro de categoria do estoque
+  openPledge: null,     // reposição com o painel "Eu levo" aberto
+  openReceive: null,    // reposição com o painel de recebimento aberto
+  loginError: "",
+  fatal: "",
+  busy: false
+};
+let sessionUnsubs = [];
+let dataUnsubs = [];
+let dataKey = "";
+const swapUnsubs = new Map();
+const swapSnaps = new Map();
+const guideUnsubs = new Map();
+const guideSnaps = new Map();
+let renderPending = false;
+
+/* ------------------------------------------------------------------ */
+/* Utilidades                                                          */
+/* ------------------------------------------------------------------ */
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) =>
+  ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const firstName = (n) => String(n || "").trim().split(/\s+/)[0] || "";
+const initial = (n) => (String(n || "?").trim()[0] || "?").toUpperCase();
+const byName = (a, b) => String(a.name).localeCompare(String(b.name), "pt-BR", { sensitivity: "base" });
+const norm = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+const isMediumUser = (u) => u.medium === true;
+// Sugestões do campo de hierarquia: o que já foi digitado por alguém, mais as opções fixas.
+function hierarchyOptions() {
+  const set = new Set(BASE_HIERARCHY);
+  state.users.forEach((u) => { if (u.hierarchy) set.add(u.hierarchy); });
+  return [...set].sort((a, b) => a.localeCompare(b, "pt-BR", { sensitivity: "base" }));
+}
+const userById = (uid) => state.users.find((u) => u.uid === uid);
+
+function toast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(toast.t);
+  toast.t = setTimeout(() => el.classList.remove("show"), 3200);
+}
+
+function route() {
+  const [name, arg] = (location.hash || "").replace("#", "").split("/");
+  if (name === "pessoas") return { view: "pessoas" };
+  if (name === "cambones") return { view: "cambones" };
+  if (name === "guias") return { view: "guias" };
+  if (name === "estoque") return { view: "estoque" };
+  if (name === "revisao") return { view: "revisao" };
+  if (name === "item") return { view: "item", id: arg || null };
+  if (name === "reposicao") return { view: "reposicao" };
+  if (name === "limpeza") return { view: "limpeza" };
+  if (name === "giras") return { view: "giras" };
+  if (name === "gira") return { view: "gira", id: arg || null };
+  if (name === "mais") return { view: "mais" };
+  if (name === "meumedium") return { view: "meumedium" };
+  if (name === "curimba") return { view: "curimba" };
+  if (name === "pontos") return { view: "pontos" };
+  if (name === "ponto") return { view: "ponto", id: arg || null };
+  if (name === "editar-ponto") return { view: "pontoform", id: arg || null };
+  if (name === "importar") return { view: "importar" };
+  if (name === "data") return { view: "data", id: arg || null };
+  if (name === "presenca") return { view: "presenca" };
+  if (name === "guia") return { view: "guia", id: arg || null };
+  return { view: "inicio" };
+}
+
+const isApproved = () => state.profile?.status === "approved";
+const isAdmin = () => isApproved() && ["admin", "owner"].includes(state.profile.role);
+const isOwner = () => isApproved() && state.profile.role === "owner";
+const isCurimba = () => isApproved() && state.profile.curimba === true;
+const lsGet = (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* sem armazenamento local */ } };
+state.curSel = lsGet("curSel", "");
+state.ptFont = Number(lsGet("ptFont", "20")) || 20;
+// Nome mostrado no app: o "nome no terreiro", se existir, senão o do Google.
+const withDisplayName = (id, d) => {
+  const alias = (d.alias || "").trim();
+  return { uid: id, ...d, googleName: d.name, name: alias || d.name, short: alias || firstName(d.name) };
+};
+const shortName = (u) => (u && u.short) || "Alguém";
+
+function errMsg(e) {
+  const code = e?.code || "";
+  if (code === "permission-denied") return "Sem permissão para essa ação. Atualize a página e tente de novo.";
+  if (code === "unavailable") return "Sem conexão agora. Verifique a internet e tente de novo.";
+  return "Não deu certo. Tente de novo em instantes.";
+}
+
+/* ------------------------------------------------------------------ */
+/* Ícones                                                              */
+/* ------------------------------------------------------------------ */
+const ICON = {
+  home: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>',
+  people: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-3.5 3-6 7-6s7 2.5 7 6M16 4.5a3.5 3.5 0 0 1 0 7M22 20c0-3-2-5-5-5.7"/></svg>',
+  box: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>',
+  cart: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.5 12h11l2-8H6"/></svg>',
+  clean: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M9 15l2 2 4-4"/></svg>',
+  more: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="19" cy="12" r="1.6" fill="currentColor"/></svg>',
+  guide: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="8" r="3.5"/><path d="M3 20c0-3.5 3-6 7-6 1.4 0 2.7.3 3.8.9"/><path d="M18 14l1.2 2.4 2.6.4-1.9 1.8.5 2.6-2.4-1.3-2.4 1.3.5-2.6-1.9-1.8 2.6-.4z"/></svg>',
+  heart: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-4.5-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.5-9 9-9 9z"/></svg>',
+  drum: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="7" rx="8" ry="3"/><path d="M4 7v9c0 1.7 3.6 3 8 3s8-1.3 8-3V7"/><path d="M8 10v8M16 10v8M12 10.5v8.5"/></svg>',
+  note: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>',
+  star: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2z"/></svg>',
+  plus: '<svg class="ic" style="width:18px;height:18px;stroke-width:2.6" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
+  pencil: '<svg class="ic" style="width:20px;height:20px" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>',
+  google: '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.5 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4.1 7.1-10.1 7.1-17.5z"/><path fill="#FBBC05" d="M10.5 28.7a14.5 14.5 0 0 1 0-9.4l-7.9-6.1a24 24 0 0 0 0 21.6l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.9 2.3-8.4 2.3-6.3 0-11.6-4-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>'
+};
+
+function catIcon(cat, box) {
+  const c = cat || { fg: "#5F646A", bg: "#EDE9E3", svg: "" };
+  return `<span class="gicon" style="width:${box}px;height:${box}px;background:${c.bg};color:${c.fg}">
+    <svg class="gi" viewBox="0 0 24 24" aria-hidden="true">${c.svg}</svg></span>`;
+}
+
+/* ------------------------------------------------------------------ */
+/* Peças de tela                                                       */
+/* ------------------------------------------------------------------ */
+function header(title, actionHtml, sub) {
+  return `<header class="top">
+    <div class="logo"><img src="icons/icon-192.png" alt="Brasão da ${esc(TENT_NAME)}"></div>
+    <div class="grow"><div class="kicker">${esc(sub || TENT_NAME)}</div><h1>${esc(title)}</h1></div>
+    ${actionHtml || ""}
+  </header>`;
+}
+
+function nav(view) {
+  // Telas de Guias e Pessoas ficam dentro de "Mais".
+  const group = { guias: "mais", pessoas: "mais", cambones: "mais", meumedium: "mais", curimba: "mais", pontos: "mais", ponto: "mais", pontoform: "mais", importar: "mais" };
+  const here = group[view] || view;
+  const cur = (v) => (v === here ? ' aria-current="page"' : "");
+  return `<nav class="nav" aria-label="Navegação principal">
+    <a href="#inicio"${cur("inicio")}>${ICON.home}Início</a>
+    ${isAdmin() ? `<a href="#estoque"${cur("estoque")}>${ICON.box}Estoque</a>` : ""}
+    <a href="#reposicao"${cur("reposicao")}>${ICON.cart}Reposição</a>
+    <a href="#limpeza"${cur("limpeza")}>${ICON.clean}Limpeza</a>
+    <a href="#giras"${cur("giras")}>${ICON.star}Giras</a>
+    <a href="#mais"${cur("mais")}>${ICON.more}Mais</a>
+  </nav>`;
+}
+
+function peopleTabs(active) {
+  if (!isAdmin()) return "";
+  const cur = (v) => (v === active ? ' aria-current="page"' : "");
+  return `<div class="tabs"><a href="#pessoas"${cur("pessoas")}>Pessoas</a><a href="#cambones"${cur("cambones")}>Cambones</a></div>`;
+}
+
+function avatarHtml(u, gold, small) {
+  const img = u.photoURL
+    ? `<img src="${esc(u.photoURL)}" alt="" referrerpolicy="no-referrer">`
+    : esc(initial(u.name));
+  return `<div class="avatar${gold ? " gold" : ""}${small ? " sm" : ""}" aria-hidden="true">${img}</div>`;
+}
+
+function roleChip(role) {
+  if (role === "owner") return '<span class="chip owner">Admin principal</span>';
+  if (role === "admin") return '<span class="chip admin">Administrador</span>';
+  return '<span class="chip member">Membro</span>';
+}
+
+/* ------------------------------------------------------------------ */
+/* Telas                                                               */
+/* ------------------------------------------------------------------ */
+function loadingScreen() {
+  return `<div class="screen"><div class="center"><div class="spin" role="status" aria-label="Carregando"></div></div></div>`;
+}
+
+function loginScreen() {
+  return `<div class="screen"><div class="center">
+    <img class="big" src="icons/icon-192.png" alt="Brasão da ${esc(TENT_NAME)}">
+    <h2>${esc(TENT_NAME)}</h2>
+    <p class="text">Entre com a sua conta Google. No primeiro acesso, um administrador precisa liberar o seu cadastro.</p>
+    ${state.loginError ? `<div class="err" role="alert">${esc(state.loginError)}</div>` : ""}
+    <button class="gbtn" data-action="login"${state.busy ? " disabled" : ""}>${ICON.google}Entrar com o Google</button>
+    <p class="note">Se este link abriu dentro do WhatsApp ou do Instagram, abra no Chrome ou no Safari para o login funcionar.</p>
+  </div></div>`;
+}
+
+function errorScreen() {
+  return `<div class="screen"><div class="center">
+    <h2>Algo deu errado</h2>
+    <p class="text">${esc(state.fatal)}</p>
+    <button class="btn primary" data-action="reload">Tentar de novo</button>
+    <button class="btn link" data-action="logout">Sair da conta</button>
+  </div></div>`;
+}
+
+function phoneScreen() {
+  const name = state.profile?.short || firstName(state.user?.displayName);
+  return `<div class="screen"><div class="center">
+    <h2>Olá${name ? ", " + esc(name) : ""}! Falta só o telefone</h2>
+    <p class="text">Ele fica visível apenas para os administradores.</p>
+    <form data-form="phone" novalidate>
+      <div class="field">
+        <label for="phone">Telefone com DDD</label>
+        <input class="input" id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="(11) 90000-0000" required>
+      </div>
+      <div id="phone-err" class="err" role="alert" hidden></div>
+      <button class="btn primary" type="submit"${state.busy ? " disabled" : ""}>Continuar</button>
+    </form>
+    <button class="btn link" data-action="logout">Sair da conta</button>
+  </div></div>`;
+}
+
+function pendingScreen() {
+  return `<div class="screen"><div class="center">
+    <img class="big" src="icons/icon-192.png" alt="">
+    <h2>Cadastro enviado</h2>
+    <p class="text">Um administrador vai liberar o seu acesso. Quando for aprovado, esta tela muda sozinha. Você pode fechar o app e voltar depois.</p>
+    <button class="btn link" data-action="logout">Sair da conta</button>
+  </div></div>`;
+}
+
+function rejectedScreen() {
+  return `<div class="screen"><div class="center">
+    <h2>Acesso não liberado</h2>
+    <p class="text">Seu cadastro não foi aprovado. Se isso foi um engano, fale com um administrador do terreiro.</p>
+    <button class="btn link" data-action="logout">Sair da conta</button>
+  </div></div>`;
+}
+
+/* ---- Início ------------------------------------------------------- */
+/* ---- Pessoas ------------------------------------------------------ */
+function pendingCardHtml(u) {
+  const c = state.contacts[u.uid] || {};
+  return `<div class="card blue">
+    <div class="row">
+      ${avatarHtml(u)}
+      <div class="grow">
+        <p class="name">${esc(u.name)}</p>
+        <p class="sub">${esc(c.email || "")}${c.phone ? " · " + esc(c.phone) : ""}</p>
+      </div>
+    </div>
+    <div class="btns">
+      <button class="btn ghost grow" data-action="reject" data-uid="${esc(u.uid)}">Recusar</button>
+      <button class="btn green grow" data-action="approve" data-uid="${esc(u.uid)}">Aprovar</button>
+    </div>
+  </div>`;
+}
+
+function memberRowAdmin(u) {
+  const self = u.uid === state.user.uid;
+  const c = state.contacts[u.uid] || {};
+  const canEditHier = isOwner() || u.role === "member";
+  const canRemove = !self && (isOwner() ? u.role !== "owner" : u.role === "member");
+  const canRole = isOwner() && !self && u.role !== "owner";
+  return `<div class="item">
+    <div class="row">
+      ${avatarHtml(u, u.role !== "member")}
+      <div class="grow">
+        <p class="name">${esc(u.name)}${self ? " (você)" : ""}</p>
+        <p class="sub">${esc(c.email || "")}${c.phone ? " · " + esc(c.phone) : ""}</p>
+      </div>
+      ${roleChip(u.role)}
+    </div>
+    <div class="field">
+      <label for="a-${esc(u.uid)}">Nome no terreiro</label>
+      <input class="input sm alias" data-keep id="a-${esc(u.uid)}" data-uid="${esc(u.uid)}" value="${esc(u.alias || "")}"
+        placeholder="${esc(u.googleName || u.name)}" maxlength="60" autocomplete="off"${canEditHier ? "" : " disabled"}>
+    </div>
+    <div class="field">
+      <label for="h-${esc(u.uid)}">Hierarquia na casa</label>
+      <input class="input sm hier" id="h-${esc(u.uid)}" data-uid="${esc(u.uid)}" list="hier-list"
+        value="${esc(u.hierarchy || "")}" placeholder="${canEditHier ? "Ex.: PP, MP, Baba" : ""}"
+        maxlength="60" autocomplete="off"${canEditHier ? "" : " disabled"}>
+    </div>
+    <label class="check"><input type="checkbox" class="med-toggle" data-uid="${esc(u.uid)}"${u.medium ? " checked" : ""}${canEditHier ? "" : " disabled"}>É médium (recebe guias e cambones)</label>
+    <label class="check"><input type="checkbox" class="cur-toggle" data-uid="${esc(u.uid)}"${u.curimba ? " checked" : ""}${canEditHier ? "" : " disabled"}>É curimba (vê os guias de todos na gira)</label>
+    ${canRole || canRemove ? `<div class="btns">
+      ${canRole ? `<button class="btn outline small grow" data-action="role" data-uid="${esc(u.uid)}" data-role="${u.role === "admin" ? "member" : "admin"}">${u.role === "admin" ? "Voltar a membro" : "Tornar administrador"}</button>` : ""}
+      ${canRemove ? `<button class="btn link" data-action="reject" data-uid="${esc(u.uid)}" data-confirm="1">Remover acesso</button>` : ""}
+    </div>` : ""}
+  </div>`;
+}
+
+function memberRowReadonly(u) {
+  return `<div class="item"><div class="row">
+    ${avatarHtml(u, u.role !== "member")}
+    <div class="grow">
+      <p class="name">${esc(u.name)}</p>
+      <p class="sub">${u.hierarchy ? esc(u.hierarchy) : "Hierarquia não definida"}</p>
+    </div>
+    ${u.role === "member" ? "" : roleChip(u.role)}
+  </div></div>`;
+}
+
+function peopleView() {
+  const approved = state.users.filter((u) => u.status === "approved").sort(byName);
+  let body = "";
+  if (isAdmin()) {
+    const pending = state.users.filter((u) => u.status === "pending").sort(byName);
+    const rejected = state.users.filter((u) => u.status === "rejected").sort(byName);
+    body += `<div class="row"><div class="label blue grow">AGUARDANDO APROVAÇÃO</div><span class="chip count">${pending.length}</span></div>`;
+    body += pending.length
+      ? pending.map(pendingCardHtml).join("")
+      : `<p class="sub">Nenhum cadastro pendente.</p>`;
+    body += `<div class="label" style="margin-top:6px">MEMBROS (${approved.length})</div>
+      <div class="list">${approved.map(memberRowAdmin).join("")}</div>
+      <datalist id="hier-list">${hierarchyOptions().map((s) => `<option value="${esc(s)}">`).join("")}</datalist>`;
+    if (rejected.length) {
+      body += `<div class="label" style="margin-top:6px">ACESSOS RECUSADOS (${rejected.length})</div>
+        <div class="list">${rejected.map((u) => `<div class="item"><div class="row">
+          ${avatarHtml(u)}<div class="grow"><p class="name">${esc(u.name)}</p><p class="sub">${esc((state.contacts[u.uid] || {}).email || "")}</p></div>
+          <button class="btn outline small" data-action="reopen" data-uid="${esc(u.uid)}">Reabrir</button>
+        </div></div>`).join("")}</div>`;
+    }
+  } else {
+    body += `<div class="label">MEMBROS DA CASA (${approved.length})</div>
+      <div class="list">${approved.map(memberRowReadonly).join("")}</div>`;
+  }
+  return `<div class="screen">
+    ${header("Pessoas")}
+    ${peopleTabs("pessoas")}
+    <main class="main">${body}</main>
+    ${nav("pessoas")}
+  </div>`;
+}
+
+/* ---- Cambones (administradores) ----------------------------------- */
+function camboneRow(mediumUid, u) {
+  return `<div class="row" style="min-height:48px;border-top:1px solid var(--line)">
+    ${avatarHtml(u, false, true)}
+    <div class="grow"><p class="name" style="font-size:15px">${esc(u.name)}</p></div>
+    <button class="btn link" data-action="unlink" data-medium="${esc(mediumUid)}" data-cambone="${esc(u.uid)}">Remover</button>
+  </div>`;
+}
+
+function camboneOptions(list) {
+  return list.map((u) => `<option value="${esc(u.uid)}">${esc(u.name)}${u.hierarchy ? " (" + esc(u.hierarchy) + ")" : ""}</option>`).join("");
+}
+
+function camboneCard(m, approved) {
+  const linked = (state.links[m.uid]?.cambones || []).map(userById).filter(Boolean);
+  const linkedIds = new Set(linked.map((u) => u.uid));
+  const candidates = approved.filter((u) => u.uid !== m.uid && !linkedIds.has(u.uid));
+  return `<div class="card">
+    <div class="row" style="margin-bottom:4px">
+      ${avatarHtml(m, true)}
+      <div class="grow"><p class="name">${esc(m.name)}</p></div>
+      <span class="chip admin">Médium</span>
+    </div>
+    ${linked.length ? linked.map((u) => camboneRow(m.uid, u)).join("") : `<p class="sub" style="padding:4px 0">Nenhum cambone associado ainda</p>`}
+    ${candidates.length ? `<div class="linkrow" style="margin-top:6px">
+        <label class="sr" for="sel-${esc(m.uid)}" style="position:absolute;left:-9999px">Escolher cambone para ${esc(m.name)}</label>
+        <select class="input sm" id="sel-${esc(m.uid)}"><option value="">Escolher pessoa…</option>${camboneOptions(candidates)}</select>
+        <button class="btn dashed small" data-action="link" data-medium="${esc(m.uid)}">${ICON.plus}Associar</button>
+      </div>` : ""}
+  </div>`;
+}
+
+function camboneView() {
+  const approved = state.users.filter((u) => u.status === "approved").sort(byName);
+  const hasLinks = (u) => (state.links[u.uid]?.cambones || []).length > 0;
+  const mediums = approved.filter((u) => isMediumUser(u) || hasLinks(u));
+  const others = approved.filter((u) => !mediums.includes(u));
+  let body = `<p class="sub">Associe cada cambone ao médium que ele acompanha. O cambone passa a ver os guias desse médium, só para leitura.</p>`;
+  body += mediums.length
+    ? mediums.map((m) => camboneCard(m, approved)).join("")
+    : `<div class="card amber"><p class="text">Nenhum médium na lista ainda. Adicione abaixo quem é médium.</p></div>`;
+  if (others.length) {
+    body += `<div class="card soft">
+      <div class="label">ADICIONAR MÉDIUM</div>
+      <div class="linkrow">
+        <label for="add-medium-sel" style="position:absolute;left:-9999px">Escolher quem é médium</label>
+        <select class="input sm" id="add-medium-sel"><option value="">Escolher pessoa…</option>${camboneOptions(others)}</select>
+        <button class="btn outline small" data-action="add-medium">Adicionar</button>
+      </div>
+      <p class="sub">Para tirar alguém desta lista, desmarque "É médium" na aba Pessoas.</p>
+    </div>`;
+  }
+  return `<div class="screen">
+    ${header("Cambones")}
+    ${peopleTabs("cambones")}
+    <main class="main">${body}</main>
+    ${nav("pessoas")}
+  </div>`;
+}
+
+/* ---- Guias -------------------------------------------------------- */
+function guideCard(g, editable) {
+  const cat = CAT_BY_ID[g.category];
+  const val = (v) => (v ? `<dd>${esc(v)}</dd>` : `<dd class="empty">Não informado</dd>`);
+  return `<div class="card">
+    <div class="row">
+      ${catIcon(cat, 56)}
+      <div class="grow">
+        <p class="title">${esc(g.name)}</p>
+        ${cat ? `<span class="chip" style="margin-top:4px;background:${cat.bg};color:${cat.fg}">${KIND_LABEL[g.kind] || ""} · ${esc(cat.label)}</span>` : ""}
+      </div>
+      ${editable ? `<a class="iconbtn" href="#guia/${esc(g.id)}" aria-label="Editar ${esc(g.name)}">${ICON.pencil}</a>` : ""}
+    </div>
+    <dl class="kv">
+      <dt>Paramenta</dt>${val(g.paramenta)}
+      <dt>Bebida</dt>${val(g.bebida)}
+      <dt>Fumo</dt>${val(g.fumo)}
+    </dl>
+  </div>`;
+}
+
+function guideFormView(id) {
+  const me = state.user.uid;
+  const existing = id ? state.guides.find((g) => g.id === id && g.ownerUid === me) : null;
+  if (id && !existing) {
+    if (!state.guidesLoaded) return loadingScreen();
+    return `<div class="screen">
+      ${header("Guia")}
+      <main class="main"><div class="card soft"><p class="text">Este guia não foi encontrado ou não é seu.</p></div>
+      <a class="btn outline" href="#guias">Voltar para os guias</a></main>
+      ${nav("guias")}</div>`;
+  }
+  const g = existing || { name: "", category: "", paramenta: "", bebida: "", fumo: "" };
+  const catBtn = (c) => `<button type="button" class="cat" data-action="pick-cat" data-cat="${c.id}" aria-pressed="${g.category === c.id}">
+      ${catIcon(c, 40)}<span class="t">${esc(c.label)}</span></button>`;
+  return `<div class="screen">
+    ${header(existing ? "Editar guia" : "Novo guia")}
+    <form data-form="guide" data-id="${esc(id || "")}" novalidate style="flex:1;min-height:0;display:flex;flex-direction:column">
+      <div class="main">
+        <div class="field">
+          <label for="g-name">Nome do guia</label>
+          <input class="input" id="g-name" name="name" maxlength="80" autocomplete="off" placeholder="Ex.: Caboclo Sete Flechas" value="${esc(g.name)}">
+        </div>
+        <div class="field">
+          <span class="lbl" id="cat-lbl">Categoria</span>
+          <input type="hidden" name="category" value="${esc(g.category)}">
+          <div class="label">CABOCLOS</div>
+          <div class="cats" role="group" aria-labelledby="cat-lbl">${CATS.filter((c) => c.kind === "caboclo").map(catBtn).join("")}</div>
+          <div class="label" style="margin-top:6px">GUIAS DE CONSULTA</div>
+          <div class="cats" role="group" aria-labelledby="cat-lbl">${CATS.filter((c) => c.kind === "consulta").map(catBtn).join("")}</div>
+        </div>
+        <div class="field">
+          <label for="g-par">Paramenta</label>
+          <input class="input" id="g-par" name="paramenta" maxlength="300" autocomplete="off" placeholder="Ex.: cocar, arco e flecha" value="${esc(g.paramenta)}">
+        </div>
+        <div class="row" style="align-items:flex-start;gap:10px">
+          <div class="field grow">
+            <label for="g-beb">Bebida</label>
+            <input class="input" id="g-beb" name="bebida" maxlength="100" autocomplete="off" placeholder="Ex.: cerveja" value="${esc(g.bebida)}">
+          </div>
+          <div class="field grow">
+            <label for="g-fum">Fumo</label>
+            <input class="input" id="g-fum" name="fumo" maxlength="100" autocomplete="off" placeholder="Ex.: charuto" value="${esc(g.fumo)}">
+          </div>
+        </div>
+        <div id="guide-err" class="err" role="alert" hidden></div>
+        ${existing ? `<button type="button" class="btn link" style="align-self:flex-start" data-action="delete-guide" data-id="${esc(id)}">Excluir este guia</button>` : ""}
+      </div>
+      <div class="sticky-actions">
+        <a class="btn ghost grow" href="#guias">Cancelar</a>
+        <button class="btn primary" type="submit" style="flex:1.6">Salvar guia</button>
+      </div>
+    </form>
+  </div>`;
+}
+
+/* ---- Estoque e reposição: utilidades ------------------------------ */
+const BASE_CATS = ["Animais", "Bebidas", "Velas", "Alimentos", "Itens ritualísticos"];
+const BASE_UNITS = ["un", "kg", "g", "L", "ml", "pacote", "caixa", "cabeça", "maço", "metro"];
+const fmt = (n) => Number(n).toLocaleString("pt-BR", { maximumFractionDigits: 2 });
+const num = (v) => {
+  const n = parseFloat(String(v ?? "").trim().replace(",", "."));
+  return Number.isFinite(n) ? n : NaN;
+};
+const raw = (n) => String(n).replace(".", ",");
+const byCatName = (a, b) =>
+  String(a.category).localeCompare(String(b.category), "pt-BR", { sensitivity: "base" }) || byName(a, b);
+const isAlert = (it) => Number(it.quantity) <= Number(it.minimum);
+const openRestock = () => state.restock.filter((r) => r.status === "open");
+const pledgeTotal = (r) => Object.values(r.pledges || {}).reduce((a, v) => a + (Number(v) || 0), 0);
+const remaining = (r) => Math.max(0, Number(r.desired) - pledgeTotal(r));
+function fmtDate(ts) {
+  const d = ts && ts.toDate ? ts.toDate() : null;
+  return d ? d.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" }) : "";
+}
+function uniqueSorted(list, base) {
+  const set = new Set(base);
+  list.forEach((v) => { if (v) set.add(v); });
+  return [...set].sort((a, b) => a.localeCompare(b, "pt-BR", { sensitivity: "base" }));
+}
+const catOptions = () => uniqueSorted(state.items.map((i) => i.category), BASE_CATS);
+const unitOptions = () => uniqueSorted(state.items.map((i) => i.unit), BASE_UNITS);
+const optionsHtml = (list) => list.map((v) => `<option value="${esc(v)}">`).join("");
+
+/* ---- Estoque (administradores) ------------------------------------ */
+function stockRow(it) {
+  const alert = isAlert(it);
+  return `<div class="stockrow${alert ? " alert" : ""}">
+    <a class="grow stocklink" href="#item/${esc(it.id)}" aria-label="Editar ${esc(it.name)}">
+      ${alert ? '<span class="badge">REPOR</span>' : ""}
+      <p class="name">${esc(it.name)}</p>
+      <p class="sub">${esc(it.category)} · mínimo ${fmt(it.minimum)} ${esc(it.unit)}</p>
+    </a>
+    <div class="qty">
+      <input class="input" data-keep data-qty="${esc(it.id)}" inputmode="decimal" value="${esc(raw(it.quantity))}" aria-label="Quantidade de ${esc(it.name)}">
+      <span class="unit">${esc(it.unit)}</span>
+    </div>
+  </div>`;
+}
+
+function stockView() {
+  const reviewing = route().view === "revisao";
+  const cats = catOptions();
+  if (state.filter !== "all" && !cats.includes(state.filter)) state.filter = "all";
+  const items = state.items
+    .filter((i) => state.filter === "all" || i.category === state.filter)
+    .sort(byCatName);
+  const alerts = state.items.filter(isAlert).length;
+  const last = fmtDate(state.meta?.lastReviewAt);
+  const sub = reviewing
+    ? "Confira cada quantidade e conclua"
+    : last ? "Última revisão: " + last : "Nenhuma revisão feita ainda";
+  const chip = (v, label) => `<button class="chipbtn" data-action="filter" data-cat="${esc(v)}" aria-pressed="${state.filter === v}">${esc(label)}</button>`;
+  const rows = items.length
+    ? `<div>${items.map(stockRow).join("")}</div>`
+    : `<div class="card soft"><p class="text">${state.items.length ? "Nenhum item nesta categoria." : "Nenhum item cadastrado ainda. Toque em Novo item para começar."}</p></div>`;
+  const body = `${alerts ? `<p class="sub"><strong>${alerts}</strong> ${alerts === 1 ? "item abaixo do mínimo" : "itens abaixo do mínimo"}</p>` : ""}
+    ${rows}
+    ${reviewing ? "" : `<a class="btn dashed" href="#item">${ICON.plus}Novo item</a>`}`;
+  const action = reviewing ? "" : `<a class="btn gold small" href="#revisao">Fazer revisão</a>`;
+  return `<div class="screen">
+    ${header(reviewing ? "Revisão do estoque" : "Estoque", action, sub)}
+    <div class="chips" role="group" aria-label="Filtrar por categoria">${chip("all", "Todos")}${cats.map((c) => chip(c, c)).join("")}</div>
+    <main class="main">${body}</main>
+    ${reviewing
+      ? `<div class="sticky-actions"><a class="btn ghost grow" href="#estoque">Cancelar</a><button class="btn primary" style="flex:1.6" data-action="finish-review">Concluir revisão</button></div>`
+      : nav("estoque")}
+  </div>`;
+}
+
+function itemFormView(id) {
+  const existing = id ? state.items.find((i) => i.id === id) : null;
+  if (id && !existing) {
+    return `<div class="screen">${header("Item")}
+      <main class="main"><div class="card soft"><p class="text">Este item não foi encontrado.</p></div>
+      <a class="btn outline" href="#estoque">Voltar ao estoque</a></main>${nav("estoque")}</div>`;
+  }
+  const it = existing || { name: "", category: "", unit: "", quantity: "", minimum: "", note: "" };
+  return `<div class="screen">
+    ${header(existing ? "Editar item" : "Novo item")}
+    <form data-form="item" data-id="${esc(id || "")}" novalidate style="flex:1;min-height:0;display:flex;flex-direction:column">
+      <div class="main">
+        <div class="field">
+          <label for="i-name">Nome do item</label>
+          <input class="input" id="i-name" name="name" maxlength="80" autocomplete="off" placeholder="Ex.: Vela branca" value="${esc(it.name)}">
+        </div>
+        <div class="field">
+          <label for="i-cat">Categoria</label>
+          <input class="input" id="i-cat" name="category" maxlength="40" autocomplete="off" list="cat-list" placeholder="Ex.: Velas" value="${esc(it.category)}">
+          <datalist id="cat-list">${optionsHtml(catOptions())}</datalist>
+        </div>
+        <div class="field">
+          <label for="i-unit">Unidade de medida</label>
+          <input class="input" id="i-unit" name="unit" maxlength="20" autocomplete="off" list="unit-list" placeholder="Ex.: kg, L, un, cabeça" value="${esc(it.unit)}">
+          <datalist id="unit-list">${optionsHtml(unitOptions())}</datalist>
+        </div>
+        <div class="row" style="align-items:flex-start;gap:10px">
+          <div class="field grow">
+            <label for="i-qty">Quantidade atual</label>
+            <input class="input" id="i-qty" name="quantity" inputmode="decimal" autocomplete="off" placeholder="0" value="${esc(it.quantity === "" ? "" : raw(it.quantity))}">
+          </div>
+          <div class="field grow">
+            <label for="i-min">Avisar quando chegar a</label>
+            <input class="input" id="i-min" name="minimum" inputmode="decimal" autocomplete="off" placeholder="0" value="${esc(it.minimum === "" ? "" : raw(it.minimum))}">
+          </div>
+        </div>
+        <div class="field">
+          <label for="i-note">Observação (fornecedor, data de compra...)</label>
+          <input class="input" id="i-note" name="note" maxlength="200" autocomplete="off" value="${esc(it.note || "")}">
+        </div>
+        <div id="item-err" class="err" role="alert" hidden></div>
+        ${existing ? `<button type="button" class="btn link" style="align-self:flex-start" data-action="delete-item" data-id="${esc(id)}">Excluir este item</button>` : ""}
+      </div>
+      <div class="sticky-actions">
+        <a class="btn ghost grow" href="#estoque">Cancelar</a>
+        <button class="btn primary" type="submit" style="flex:1.6">Salvar item</button>
+      </div>
+    </form>
+  </div>`;
+}
+
+/* ---- Reposição (todos os membros) --------------------------------- */
+function pledgePanel(r, mine, coll = "restock") {
+  const rem = remaining(r);
+  const start = mine || (rem > 0 ? rem : 1);
+  return `<div class="panel yellow">
+    <div class="t">Quanto você leva?</div>
+    <div class="qtyrow">
+      <button type="button" class="step" data-action="step" data-dir="-1" aria-label="Diminuir quantidade">−</button>
+      <input class="input" id="pledge-qty" data-keep inputmode="decimal" value="${esc(raw(start))}" aria-label="Quantidade que você leva">
+      <span class="unit">${esc(r.unit)}</span>
+      <button type="button" class="step" data-action="step" data-dir="1" aria-label="Aumentar quantidade">+</button>
+    </div>
+    ${rem + (mine || 0) > 0 ? `<button class="btn outline small" data-action="pledge-all" data-coll="${coll}" data-id="${esc(r.id)}">Levar tudo o que falta (${fmt(rem + (mine || 0))} ${esc(r.unit)})</button>` : ""}
+    <p class="sub">Pode levar só uma parte. O restante continua aberto para outra pessoa assumir.</p>
+    <div class="btns">
+      <button class="btn ghost grow" data-action="close-panels">Cancelar</button>
+      <button class="btn primary" style="flex:1.4" data-action="confirm-pledge" data-coll="${coll}" data-id="${esc(r.id)}">Confirmar</button>
+    </div>
+  </div>`;
+}
+
+function receivePanel(r, coll = "restock") {
+  const total = pledgeTotal(r);
+  return `<div class="panel green">
+    <div class="t">Quanto chegou?</div>
+    <div class="qtyrow">
+      <input class="input" id="recv-qty" data-keep inputmode="decimal" value="${esc(raw(total || r.desired))}" aria-label="Quantidade recebida">
+      <span class="unit">${esc(r.unit)}</span>
+    </div>
+    <p class="sub">Compromissos somam ${fmt(total)} ${esc(r.unit)}. Ao confirmar, a quantidade entra no estoque.</p>
+    <div class="btns">
+      <button class="btn ghost grow" data-action="close-panels">Cancelar</button>
+      <button class="btn green" style="flex:1.4" data-action="confirm-receive" data-coll="${coll}" data-id="${esc(r.id)}">Dar baixa</button>
+    </div>
+  </div>`;
+}
+
+function restockCard(r) {
+  const me = state.user.uid;
+  const total = pledgeTotal(r);
+  const rem = remaining(r);
+  const pct = Math.min(100, Math.round((total / Number(r.desired)) * 100));
+  const mine = r.pledges ? r.pledges[me] : undefined;
+  const who = Object.entries(r.pledges || {})
+    .map(([uid, q]) => `${esc(shortName(userById(uid)))} ${fmt(q)} ${esc(r.unit)}`);
+  let memberControls;
+  if (state.openPledge === r.id) {
+    memberControls = pledgePanel(r, mine);
+  } else if (mine) {
+    memberControls = `<div class="btns" style="align-items:center">
+      <button class="btn outline small" data-action="open-pledge" data-id="${esc(r.id)}">Alterar meu compromisso</button>
+      <button class="btn link" data-action="drop-pledge" data-id="${esc(r.id)}">Desistir</button></div>`;
+  } else if (rem > 0) {
+    memberControls = `<div class="btns"><button class="btn primary small" data-action="open-pledge" data-id="${esc(r.id)}">Eu levo</button></div>`;
+  } else {
+    memberControls = `<span class="chip count" style="align-self:flex-start;background:var(--green)">Tudo assumido</span>`;
+  }
+  let adminControls = "";
+  if (isAdmin()) {
+    adminControls = state.openReceive === r.id
+      ? receivePanel(r)
+      : `<div class="btns" style="align-items:center">
+          <button class="btn green small grow" data-action="open-receive" data-id="${esc(r.id)}">Confirmar recebimento</button>
+          <button class="btn link" data-action="remove-restock" data-id="${esc(r.id)}">Remover</button></div>`;
+  }
+  return `<div class="card">
+    <div class="row">
+      <div class="grow"><p class="name">${esc(r.name)}</p></div>
+      <span class="chip member">Pedido: ${fmt(r.desired)} ${esc(r.unit)}</span>
+    </div>
+    <div class="progress" role="img" aria-label="${fmt(total)} de ${fmt(r.desired)} ${esc(r.unit)} assumidos"><div style="width:${pct}%"></div></div>
+    <p class="sub" style="color:var(--ink-2)">${who.length ? who.join(" · ") + " · " : "Ninguém assumiu ainda · "}<strong style="color:${rem ? "var(--amber-text)" : "var(--green)"}">${rem ? "falta " + fmt(rem) + " " + esc(r.unit) : "completo"}</strong></p>
+    ${memberControls}
+    ${adminControls}
+  </div>`;
+}
+
+function addRestockRow(it) {
+  return `<div style="padding:8px 0;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:6px">
+    <div><p class="name" style="font-size:15px">${esc(it.name)}</p>
+    <p class="sub">Tem ${fmt(it.quantity)} ${esc(it.unit)} · mínimo ${fmt(it.minimum)} ${esc(it.unit)}</p></div>
+    <div class="addrow">
+      <input class="input sm" data-keep id="add-qty-${esc(it.id)}" inputmode="decimal" placeholder="Quanto repor?" aria-label="Quanto repor de ${esc(it.name)}">
+      <span class="unit">${esc(it.unit)}</span>
+      <button class="btn outline small grow" data-action="add-restock" data-id="${esc(it.id)}">Adicionar à lista</button>
+    </div>
+  </div>`;
+}
+
+function restockText() {
+  const open = openRestock().sort(byCatName);
+  if (!open.length) return "";
+  const groups = {};
+  open.forEach((r) => { (groups[r.category] = groups[r.category] || []).push(r); });
+  let t = "*Reposição do terreiro*\n";
+  Object.keys(groups).sort((a, b) => a.localeCompare(b, "pt-BR")).forEach((c) => {
+    t += "\n*" + c + "*\n";
+    groups[c].forEach((r) => {
+      const rem = remaining(r);
+      t += "- " + r.name + ": " + fmt(r.desired) + " " + r.unit + (rem < r.desired ? " (faltam " + fmt(rem) + " " + r.unit + ")" : "") + "\n";
+    });
+  });
+  t += "\nPara se comprometer com um item, abra o app: " + location.href.split("#")[0];
+  return t;
+}
+
+function restockView() {
+  const open = openRestock().sort(byCatName);
+  const received = state.restock
+    .filter((r) => r.status === "received")
+    .sort((a, b) => (b.receivedAt?.toMillis?.() || 0) - (a.receivedAt?.toMillis?.() || 0))
+    .slice(0, 8);
+  const inList = new Set(open.map((r) => r.itemId));
+  let body = "";
+  if (isAdmin()) {
+    const free = state.items.filter((i) => !inList.has(i.id)).sort(byCatName);
+    const alerts = free.filter(isAlert);
+    const rest = free.filter((i) => !isAlert(i));
+    if (alerts.length) {
+      body += `<div class="card amber"><div class="label amber">EM ALERTA, AINDA FORA DA LISTA (${alerts.length})</div>${alerts.map(addRestockRow).join("")}</div>`;
+    }
+    if (rest.length) {
+      body += `<details class="more"><summary>Adicionar outro item do estoque</summary>${rest.map(addRestockRow).join("")}</details>`;
+    }
+  }
+  body += `<div class="label" style="margin-top:4px">LISTA DE REPOSIÇÃO (${open.length})</div>`;
+  if (open.length) {
+    let cat = null;
+    open.forEach((r) => {
+      if (r.category !== cat) { cat = r.category; body += `<div class="label" style="margin-top:2px;color:var(--ink-2)">${esc(cat)}</div>`; }
+      body += restockCard(r);
+    });
+    const wa = restockText();
+    body += `<a class="btn outline" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(wa)}">Enviar lista por WhatsApp</a>`;
+  } else {
+    body += `<div class="card soft"><p class="text">Nenhum item na lista de reposição agora.</p></div>`;
+  }
+  if (received.length) {
+    body += `<div class="label" style="margin-top:6px">RECEBIDOS RECENTEMENTE</div>`;
+    body += received.map((r) => {
+      const who = Object.entries(r.pledges || {}).map(([uid, q]) => `${esc(shortName(userById(uid)))} ${fmt(q)}`).join(" · ");
+      return `<div class="card soft"><p class="name">${esc(r.name)}</p>
+        <p class="sub">Chegou ${fmt(r.receivedQty ?? r.desired)} ${esc(r.unit)}${fmtDate(r.receivedAt) ? " em " + fmtDate(r.receivedAt) : ""}${who ? " · " + who : ""}</p></div>`;
+    }).join("");
+  }
+  return `<div class="screen">
+    ${header("Reposição", "", "Quem leva o quê")}
+    <main class="main">${body}</main>
+    ${nav("reposicao")}
+  </div>`;
+}
+
+/* ---- Escala de limpeza: utilidades -------------------------------- */
+const pad2 = (n) => String(n).padStart(2, "0");
+const todayStr = () => { const d = new Date(); return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()); };
+const cap1 = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+const ymdParts = (ymd) => String(ymd).split("-").map(Number);
+function fmtDay(ymd) {
+  const [y, m, d] = ymdParts(ymd);
+  return cap1(new Date(y, m - 1, d).toLocaleDateString("pt-BR", { weekday: "long", day: "2-digit", month: "2-digit" }));
+}
+const shortDay = (ymd) => { const [, m, d] = ymdParts(ymd); return pad2(d) + "/" + pad2(m); };
+function fmtTime(t) {
+  if (!t) return "";
+  const [h, mi] = String(t).split(":");
+  return Number(h) + "h" + (mi && mi !== "00" ? mi : "");
+}
+const dayLabel = (c) => fmtDay(c.date) + (c.time ? " · " + fmtTime(c.time) : "");
+const nameOf = (uid) => userById(uid)?.name || "Alguém";
+const latestBatch = () => state.cleanings.reduce((m, c) => Math.max(m, Number(c.batch) || 0), 0);
+const isReleased = (c) => Number(c.batch) > 0;
+const inDate = (c, uid) => c.focalUid === uid || !!(c.attendees || {})[uid];
+const occupancy = (c) => {
+  const a = c.attendees || {};
+  return Object.keys(a).length + (c.focalUid && !a[c.focalUid] ? 1 : 0);
+};
+const isFull = (c) => occupancy(c) >= Number(c.capacity);
+const dateSort = (a, b) => String(a.date + (a.time || "")).localeCompare(String(b.date + (b.time || "")));
+function myCurrentDate() {
+  const latest = latestBatch();
+  if (!latest || !state.user) return null;
+  return state.cleanings.find((c) => c.batch === latest && inDate(c, state.user.uid)) || null;
+}
+function attendanceStats(uid) {
+  let present = 0, absent = 0;
+  const absentDays = [];
+  state.cleanings.filter(isReleased).sort(dateSort).forEach((c) => {
+    const v = (c.attendance || {})[uid];
+    if (v === "present") present++;
+    if (v === "absent") { absent++; absentDays.push(shortDay(c.date)); }
+  });
+  return { present, absent, absentDays };
+}
+const openSwaps = () => state.swaps.filter((w) => w.status === "pending_colleague" || w.status === "pending_admin");
+const cleaningById = (id) => state.cleanings.find((c) => c.id === id);
+const cleaningShort = (id) => { const c = cleaningById(id); return c ? shortDay(c.date) + (c.time ? " às " + fmtTime(c.time) : "") : "data removida"; };
+function swapText(w) {
+  return w.type === "impediment"
+    ? `${esc(nameOf(w.fromUid))} teve um imprevisto na data de ${esc(cleaningShort(w.cleaningId))}: “${esc(w.reason)}”`
+    : `${esc(nameOf(w.fromUid))} quer trocar a data de ${esc(cleaningShort(w.cleaningId))} com ${esc(nameOf(w.targetUid))}, que está em ${esc(cleaningShort(w.targetCleaningId))}`;
+}
+const approvedUsers = () => state.users.filter((u) => u.status === "approved").sort(byName);
+const mustChoose = () => {
+  const latest = latestBatch();
+  if (!latest) return [];
+  return approvedUsers().filter((u) => !state.cleanings.some((c) => c.batch === latest && inDate(c, u.uid)));
+};
+
+/* ---- Escala de limpeza: telas ------------------------------------- */
+function swapCardsHtml() {
+  const me = state.user.uid;
+  const admin = isAdmin();
+  let html = "";
+  // Pedidos que esperam a minha resposta como colega
+  state.swaps.filter((w) => w.targetUid === me && w.status === "pending_colleague").forEach((w) => {
+    html += `<div class="card blue">
+      <div class="label blue">PEDIDO DE TROCA PARA VOCÊ</div>
+      <p class="text">${swapText(w)}.</p>
+      <p class="sub">Se você aceitar, o administrador ainda precisa aprovar. Sua data passaria a ser ${esc(cleaningShort(w.cleaningId))}.</p>
+      <div class="btns">
+        <button class="btn ghost grow" data-action="decline-swap" data-id="${esc(w.id)}">Recusar</button>
+        <button class="btn green grow" data-action="accept-swap" data-id="${esc(w.id)}">Aceitar</button>
+      </div></div>`;
+  });
+  // Meus pedidos em andamento
+  state.swaps.filter((w) => w.fromUid === me && (w.status === "pending_colleague" || w.status === "pending_admin")).forEach((w) => {
+    const st = w.status === "pending_colleague" ? "Aguardando " + esc(shortName(userById(w.targetUid))) : "Aguardando um administrador";
+    html += `<div class="card yellow">
+      <div class="label" style="color:var(--yellow-text)">SEU PEDIDO</div>
+      <p class="text">${swapText(w)}.</p>
+      <div class="row"><span class="chip admin" style="flex:none">${st}</span><span class="grow"></span>
+        <button class="btn link" data-action="cancel-swap" data-id="${esc(w.id)}">Cancelar pedido</button></div></div>`;
+  });
+  // Fila do administrador
+  if (admin) {
+    const queue = state.swaps.filter((w) => w.status === "pending_admin" && (w.fromUid !== me || isOwner()));
+    if (queue.length) {
+      html += `<div class="card blue"><div class="row"><div class="label blue grow">PARA VOCÊ DECIDIR</div><span class="chip count">${queue.length}</span></div>`;
+      queue.forEach((w) => {
+        html += `<div style="padding:8px 0;border-top:1px solid #9AD3EC;display:flex;flex-direction:column;gap:8px">
+          <p class="text">${swapText(w)}.</p>
+          ${w.type === "impediment" ? `<p class="sub">Ao aprovar, a vaga é liberada e a pessoa precisa de outra data.</p>` : `<p class="sub">O colega já aceitou. Ao aprovar, as duas datas são trocadas.</p>`}
+          <div class="btns">
+            <button class="btn ghost grow" data-action="reject-swap" data-id="${esc(w.id)}">Recusar</button>
+            <button class="btn green grow" data-action="approve-swap" data-id="${esc(w.id)}">Aprovar</button>
+          </div></div>`;
+      });
+      html += `</div>`;
+    }
+  }
+  return html;
+}
+
+function swapPanelHtml(mine) {
+  const me = state.user.uid;
+  const latest = latestBatch();
+  if (state.swapPanel === "impediment") {
+    return `<div class="panel yellow">
+      <div class="t">O que aconteceu?</div>
+      <textarea class="input" id="swap-reason" data-keep maxlength="200" placeholder="Conte o motivo para o administrador" aria-label="Motivo do imprevisto"></textarea>
+      <p class="sub">O administrador vai avaliar e, se aprovar, liberar a sua vaga. Depois você escolhe outra data.</p>
+      <div class="btns">
+        <button class="btn ghost grow" data-action="close-swap">Cancelar</button>
+        <button class="btn primary" style="flex:1.4" data-action="send-impediment">Enviar pedido</button>
+      </div></div>`;
+  }
+  if (state.swapPanel === "swap") {
+    const options = state.cleanings
+      .filter((c) => c.batch === latest && c.id !== mine.id && c.date >= todayStr())
+      .sort(dateSort)
+      .flatMap((c) => [...new Set([c.focalUid, ...Object.keys(c.attendees || {})])]
+        .filter((uid) => uid && uid !== me && userById(uid))
+        .map((uid) => ({ uid, c, focal: c.focalUid === uid })));
+    return `<div class="panel yellow">
+      <div class="t">Trocar com quem?</div>
+      ${options.length ? `<select class="input sm" id="swap-colleague" aria-label="Colega para trocar">
+        <option value="">Escolher colega…</option>
+        ${options.map((o) => `<option value="${esc(o.uid)}|${esc(o.c.id)}">${esc(nameOf(o.uid))} · ${esc(shortDay(o.c.date))}${o.focal ? " (focal)" : ""}</option>`).join("")}
+      </select>` : `<p class="sub">Nenhum colega disponível para troca agora.</p>`}
+      <p class="sub">Combine antes com o colega. Ele recebe o pedido, confirma, e depois o administrador aprova. Cada um assume o lugar do outro, inclusive o papel de focal.</p>
+      <div class="btns">
+        <button class="btn ghost grow" data-action="close-swap">Cancelar</button>
+        ${options.length ? `<button class="btn primary" style="flex:1.4" data-action="send-swap">Enviar pedido</button>` : ""}
+      </div></div>`;
+  }
+  return "";
+}
+
+function attendeeRow(c, uid) {
+  const v = (c.attendance || {})[uid];
+  const isFocal = c.focalUid === uid;
+  const removable = !!(c.attendees || {})[uid] && !isFocal;
+  return `<div class="person">
+    <span class="nm">${esc(nameOf(uid))}${isFocal ? ' <span class="chip owner" style="font-size:11px;padding:1px 8px">Focal</span>' : ""}</span>
+    <button class="pbtn ok" aria-pressed="${v === "present"}" data-action="presence" data-id="${esc(c.id)}" data-uid="${esc(uid)}" data-val="present">Veio</button>
+    <button class="pbtn no" aria-pressed="${v === "absent"}" data-action="presence" data-id="${esc(c.id)}" data-uid="${esc(uid)}" data-val="absent">Faltou</button>
+    ${removable ? `<button class="btn link" data-action="remove-attendee" data-id="${esc(c.id)}" data-uid="${esc(uid)}">Remover</button>` : ""}
+  </div>`;
+}
+
+function adminDateBlock(c) {
+  const people = [...new Set([c.focalUid, ...Object.keys(c.attendees || {})])].filter(Boolean);
+  const candidates = approvedUsers().filter((u) => !people.includes(u.uid));
+  const open = state.openDetails[c.id] ? " open" : "";
+  return `<details class="more" data-det="${esc(c.id)}"${open}>
+    <summary>Pessoas e presença (${occupancy(c)})</summary>
+    ${people.map((uid) => attendeeRow(c, uid)).join("")}
+    ${candidates.length && !isFull(c) ? `<div class="linkrow" style="margin-top:8px">
+      <label for="add-att-${esc(c.id)}" style="position:absolute;left:-9999px">Adicionar pessoa à data</label>
+      <select class="input sm" id="add-att-${esc(c.id)}"><option value="">Adicionar pessoa…</option>${camboneOptions(candidates)}</select>
+      <button class="btn outline small" data-action="add-attendee" data-id="${esc(c.id)}">Adicionar</button></div>` : ""}
+  </details>`;
+}
+
+function cleaningCard(c) {
+  const me = state.user.uid;
+  const admin = isAdmin();
+  const latest = latestBatch();
+  const full = isFull(c);
+  const here = inDate(c, me);
+  const needPick = !myCurrentDate() && c.batch === latest && latest > 0;
+  const chips = [];
+  if (!isReleased(c)) chips.push('<span class="chip member">Rascunho · só você vê</span>');
+  else if (here) chips.push('<span class="chip" style="background:var(--green);color:#fff">Sua data</span>');
+  else if (full) chips.push('<span class="chip member">Lotada</span>');
+  const past = c.date < todayStr();
+  return `<div class="card"${here ? ' style="border:2px solid var(--green);background:#F3FAF5"' : ""}>
+    <div class="dayhead">
+      <p class="title">${esc(dayLabel(c))}</p>
+      ${admin ? `<a class="iconbtn" href="#data/${esc(c.id)}" aria-label="Editar data ${esc(shortDay(c.date))}">${ICON.pencil}</a>` : ""}
+    </div>
+    <div>${chips.join(" ")}</div>
+    <p class="sub" style="color:var(--ink-2)">Focal: <strong>${esc(c.focalUid === me ? "você" : nameOf(c.focalUid))}</strong> · Tarefa principal: <strong>${esc(c.task || "—")}</strong></p>
+    <p class="sub">${occupancy(c)} de ${esc(c.capacity)} vagas preenchidas</p>
+    ${!admin && needPick && !past && !full && isReleased(c) ? `<button class="btn primary" data-action="join-date" data-id="${esc(c.id)}">Escolher esta data</button>` : ""}
+    ${admin ? adminDateBlock(c) : ""}
+  </div>`;
+}
+
+function limpezaView() {
+  const me = state.user.uid;
+  const admin = isAdmin();
+  const latest = latestBatch();
+  const today = todayStr();
+  const visible = state.cleanings.filter((c) => admin || isReleased(c));
+  const upcoming = visible.filter((c) => c.date >= today).sort(dateSort);
+  const past = visible.filter((c) => c.date < today).sort((a, b) => dateSort(b, a));
+  const mine = myCurrentDate();
+  const drafts = state.cleanings.filter((c) => !isReleased(c));
+  const hasOpenRequest = state.swaps.some((w) => w.fromUid === me && (w.status === "pending_colleague" || w.status === "pending_admin"));
+  let body = swapCardsHtml();
+
+  if (latest) {
+    if (mine) {
+      const iAmFocal = mine.focalUid === me;
+      body += `<div class="card" style="border:2px solid var(--green);background:#F3FAF5">
+        <div class="label" style="color:var(--green)">SUA DATA</div>
+        <p class="title">${esc(dayLabel(mine))}</p>
+        <p class="sub" style="color:var(--ink-2)">${iAmFocal ? "Você é a pessoa focal." : "Focal: " + esc(nameOf(mine.focalUid)) + "."} Tarefa principal: <strong>${esc(mine.task || "—")}</strong></p>
+        ${hasOpenRequest
+          ? `<p class="sub">Você já tem um pedido em andamento.</p>`
+          : state.swapPanel
+            ? swapPanelHtml(mine)
+            : `<div class="btns">
+                ${iAmFocal ? "" : `<button class="btn outline small grow" data-action="open-swap" data-type="impediment">Tive um imprevisto</button>`}
+                <button class="btn outline small grow" data-action="open-swap" data-type="swap">Troca com um colega</button>
+              </div>
+              ${iAmFocal ? `<p class="sub">Para um imprevisto, fale com um administrador.</p>` : ""}`}
+      </div>`;
+    } else {
+      body += `<div class="card amber"><div class="label amber">ESCOLHA UMA DATA</div>
+        <p class="text">Cada pessoa precisa escolher uma data de limpeza. Toque em "Escolher esta data" em uma das datas abaixo.</p></div>`;
+    }
+  }
+
+  if (admin) {
+    if (drafts.length) {
+      body += `<div class="card yellow"><div class="label" style="color:var(--yellow-text)">ESCALA EM RASCUNHO</div>
+        <p class="text">${drafts.length === 1 ? "1 data" : drafts.length + " datas"} só você vê. Ao liberar, todos os membros passam a ver e precisam escolher uma.</p>
+        <button class="btn primary" data-action="release-schedule">Liberar escala</button></div>`;
+    }
+    const pending = mustChoose();
+    if (latest && pending.length) {
+      body += `<div class="card amber"><div class="label amber">AINDA NÃO ESCOLHERAM (${pending.length})</div>
+        <p class="text">${pending.map((u) => esc(shortName(u))).join(", ")}</p></div>`;
+    }
+  }
+
+  body += `<div class="label" style="margin-top:4px">${admin ? "DATAS" : "PRÓXIMAS DATAS"} (${upcoming.length})</div>`;
+  body += upcoming.length
+    ? upcoming.map(cleaningCard).join("")
+    : `<div class="card soft"><p class="text">${admin ? "Nenhuma data cadastrada. Toque em Nova data para começar." : "Nenhuma data liberada ainda."}</p></div>`;
+
+  if (admin) {
+    body += `<div class="btns"><a class="btn dashed grow" href="#data">${ICON.plus}Nova data</a><a class="btn outline grow" href="#presenca">Presença</a></div>`;
+  }
+
+  if (past.length) {
+    body += `<details class="more"><summary>Datas anteriores (${past.length})</summary>
+      ${past.map((c) => `<div style="padding:8px 0;border-top:1px solid var(--line)"><p class="name">${esc(dayLabel(c))}</p>
+        <p class="sub">Focal: ${esc(nameOf(c.focalUid))} · ${esc(c.task || "—")}${(c.attendance || {})[me] ? " · " + ((c.attendance || {})[me] === "present" ? "você veio" : "você faltou") : ""}</p></div>`).join("")}
+    </details>`;
+  }
+
+  if (!admin) {
+    const st = attendanceStats(me);
+    body += `<div class="card soft"><div class="label">SEU HISTÓRICO</div>
+      <p class="text">${st.present} ${st.present === 1 ? "presença" : "presenças"} · ${st.absent} ${st.absent === 1 ? "falta" : "faltas"}</p></div>`;
+  }
+
+  return `<div class="screen">
+    ${header("Escala de limpeza", "", latest ? "Uma data por pessoa" : "")}
+    <main class="main">${body}</main>
+    ${nav("limpeza")}
+  </div>`;
+}
+
+function cleaningFormView(id) {
+  const existing = id ? state.cleanings.find((c) => c.id === id) : null;
+  if (id && !existing) {
+    return `<div class="screen">${header("Data")}
+      <main class="main"><div class="card soft"><p class="text">Esta data não foi encontrada.</p></div>
+      <a class="btn outline" href="#limpeza">Voltar à escala</a></main>${nav("limpeza")}</div>`;
+  }
+  const c = existing || { date: "", time: "", focalUid: "", task: "", capacity: "" };
+  const focals = approvedUsers();
+  return `<div class="screen">
+    ${header(existing ? "Editar data" : "Nova data")}
+    <form data-form="cleaning" data-id="${esc(id || "")}" novalidate style="flex:1;min-height:0;display:flex;flex-direction:column">
+      <div class="main">
+        <div class="row" style="align-items:flex-start;gap:10px">
+          <div class="field grow">
+            <label for="c-date">Data</label>
+            <input class="input" id="c-date" name="date" type="date" value="${esc(c.date)}">
+          </div>
+          <div class="field grow">
+            <label for="c-time">Horário</label>
+            <input class="input" id="c-time" name="time" type="time" value="${esc(c.time || "")}">
+          </div>
+        </div>
+        <div class="field">
+          <label for="c-focal">Pessoa focal (responsável)</label>
+          <select class="input" id="c-focal" name="focalUid">
+            <option value="">Escolher pessoa…</option>
+            ${focals.map((u) => `<option value="${esc(u.uid)}"${u.uid === c.focalUid ? " selected" : ""}>${esc(u.name)}</option>`).join("")}
+          </select>
+        </div>
+        <div class="field">
+          <label for="c-task">Tarefa principal</label>
+          <input class="input" id="c-task" name="task" maxlength="100" autocomplete="off" placeholder="Ex.: banheiros" value="${esc(c.task || "")}">
+        </div>
+        <div class="field">
+          <label for="c-cap">Limite de pessoas (contando o focal)</label>
+          <input class="input" id="c-cap" name="capacity" inputmode="numeric" autocomplete="off" placeholder="Ex.: 8" value="${esc(c.capacity === "" ? "" : c.capacity)}">
+        </div>
+        <div id="cleaning-err" class="err" role="alert" hidden></div>
+        ${existing ? `<button type="button" class="btn link" style="align-self:flex-start" data-action="delete-cleaning" data-id="${esc(id)}">Excluir esta data</button>` : ""}
+      </div>
+      <div class="sticky-actions">
+        <a class="btn ghost grow" href="#limpeza">Cancelar</a>
+        <button class="btn primary" type="submit" style="flex:1.6">Salvar data</button>
+      </div>
+    </form>
+  </div>`;
+}
+
+function presenceView() {
+  const people = approvedUsers();
+  const rows = people.map((u) => {
+    const st = attendanceStats(u.uid);
+    return `<div class="item"><div class="row">
+      ${avatarHtml(u)}
+      <div class="grow"><p class="name">${esc(u.name)}</p>
+        <p class="sub">${st.present} ${st.present === 1 ? "presença" : "presenças"} · ${st.absent} ${st.absent === 1 ? "falta" : "faltas"}${st.absentDays.length ? " (" + st.absentDays.join(", ") + ")" : ""}</p></div>
+    </div></div>`;
+  }).join("");
+  return `<div class="screen">
+    ${header("Presença", "", "Histórico de cada pessoa")}
+    <main class="main">
+      <p class="sub">Conta só as datas em que você marcou "Veio" ou "Faltou" na escala.</p>
+      <div class="list">${rows}</div>
+      <a class="btn outline" href="#limpeza">Voltar à escala</a>
+    </main>
+    ${nav("limpeza")}
+  </div>`;
+}
+
+/* ---- Giras e listas de pedidos ------------------------------------ */
+function eventItemCard(it) {
+  const me = state.user.uid;
+  const admin = isAdmin();
+  const total = pledgeTotal(it);
+  const rem = remaining(it);
+  const pct = Math.min(100, Math.round((total / Number(it.desired)) * 100));
+  const mine = (it.pledges || {})[me];
+  const who = Object.entries(it.pledges || {})
+    .map(([uid, q]) => `${esc(shortName(userById(uid)))} ${fmt(q)} ${esc(it.unit)}`);
+  let controls = "";
+  if (it.status === "received") {
+    controls = `<span class="chip" style="background:var(--green);color:#fff;align-self:flex-start">Recebido${it.receivedQty != null ? ": " + fmt(it.receivedQty) + " " + esc(it.unit) : ""}</span>`;
+  } else {
+    if (state.openPledge === it.id) {
+      controls = pledgePanel(it, mine, "eventItems");
+    } else if (mine) {
+      controls = `<div class="btns" style="align-items:center">
+        <button class="btn outline small" data-action="open-pledge" data-id="${esc(it.id)}">Alterar meu compromisso</button>
+        <button class="btn link" data-action="drop-pledge" data-coll="eventItems" data-id="${esc(it.id)}">Desistir</button></div>`;
+    } else if (rem > 0) {
+      controls = `<div class="btns"><button class="btn primary small" data-action="open-pledge" data-id="${esc(it.id)}">Eu levo</button></div>`;
+    } else {
+      controls = `<span class="chip" style="background:var(--green);color:#fff;align-self:flex-start">Tudo assumido</span>`;
+    }
+    if (admin) {
+      controls += state.openReceive === it.id
+        ? receivePanel(it, "eventItems")
+        : `<div class="btns" style="align-items:center">
+            <button class="btn green small grow" data-action="open-receive" data-id="${esc(it.id)}">Confirmar recebimento</button>
+            <button class="btn link" data-action="remove-event-item" data-id="${esc(it.id)}">Remover</button></div>`;
+    }
+  }
+  return `<div style="padding:10px 0;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px">
+    <div class="row"><div class="grow"><p class="name" style="font-size:15px">${esc(it.name)}</p></div>
+      <span class="chip member">Pedido: ${fmt(it.desired)} ${esc(it.unit)}</span></div>
+    <div class="progress" role="img" aria-label="${fmt(total)} de ${fmt(it.desired)} ${esc(it.unit)} assumidos"><div style="width:${pct}%"></div></div>
+    <p class="sub" style="color:var(--ink-2)">${who.length ? who.join(" · ") + " · " : "Ninguém assumiu ainda · "}<strong style="color:${rem ? "var(--amber-text)" : "var(--green)"}">${rem ? "falta " + fmt(rem) + " " + esc(it.unit) : "completo"}</strong></p>
+    ${controls}
+  </div>`;
+}
+
+function eventCard(e) {
+  const admin = isAdmin();
+  const items = state.eventItems.filter((i) => i.eventId === e.id).sort(byName);
+  const showItems = e.listOpen || admin;
+  const chip = e.listOpen
+    ? '<span class="chip" style="background:var(--green-bg);color:var(--green)">Lista de pedidos aberta</span>'
+    : '<span class="chip member">Sem lista de pedidos</span>';
+  let listHtml = "";
+  if (showItems && items.length) {
+    listHtml += `<div class="label" style="margin-top:4px">PEDIDOS${e.listOpen ? "" : " (fechada para os membros)"}</div>${items.map(eventItemCard).join("")}`;
+  } else if (e.listOpen && !items.length) {
+    listHtml += `<p class="sub">Nenhum pedido na lista ainda.</p>`;
+  }
+  const adminHtml = admin
+    ? `<button class="btn ${e.listOpen ? "ghost" : "primary"} small" data-action="toggle-list" data-id="${esc(e.id)}">${e.listOpen ? "Fechar lista de pedidos" : "Abrir lista de pedidos"}</button>
+       ${e.listOpen ? `<div style="padding-top:8px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px">
+         <div class="label">ADICIONAR PEDIDO</div>
+         <input class="input sm" data-keep id="ei-name-${esc(e.id)}" maxlength="80" autocomplete="off" placeholder="Ex.: Tecido branco" aria-label="Nome do pedido">
+         <div class="addrow">
+           <input class="input sm" data-keep id="ei-qty-${esc(e.id)}" inputmode="decimal" placeholder="Qtd" aria-label="Quantidade">
+           <input class="input sm" data-keep id="ei-unit-${esc(e.id)}" list="ev-units" maxlength="20" autocomplete="off" placeholder="Unidade" aria-label="Unidade">
+           <button class="btn outline small grow" data-action="add-event-item" data-id="${esc(e.id)}">Adicionar</button>
+         </div></div>` : ""}`
+    : "";
+  return `<div class="card yellow">
+    <div class="dayhead">
+      <p class="title">${esc(e.name)}</p>
+      ${admin ? `<a class="iconbtn" href="#gira/${esc(e.id)}" aria-label="Editar ${esc(e.name)}">${ICON.pencil}</a>` : ""}
+    </div>
+    <p class="sub" style="color:var(--ink-2)">${esc(dayLabel(e))}</p>
+    ${e.description ? `<p class="text">${esc(e.description)}</p>` : ""}
+    <div>${chip}</div>
+    ${listHtml}
+    ${adminHtml}
+  </div>`;
+}
+
+function eventsView() {
+  const admin = isAdmin();
+  const today = todayStr();
+  const upcoming = state.events.filter((e) => e.date >= today).sort(dateSort);
+  const past = state.events.filter((e) => e.date < today).sort((a, b) => dateSort(b, a));
+  let body = upcoming.length
+    ? upcoming.map(eventCard).join("")
+    : `<div class="card soft"><p class="text">${admin ? "Nenhuma gira cadastrada. Toque em Nova gira para começar." : "Nenhuma gira marcada por enquanto."}</p></div>`;
+  if (past.length) {
+    body += `<details class="more"><summary>Giras anteriores (${past.length})</summary>
+      ${past.map((e) => `<div style="padding:8px 0;border-top:1px solid var(--line)"><p class="name">${esc(e.name)}</p><p class="sub">${esc(dayLabel(e))}</p></div>`).join("")}
+    </details>`;
+  }
+  body += `<datalist id="ev-units">${optionsHtml(BASE_UNITS)}</datalist>`;
+  return `<div class="screen">
+    ${header("Giras", admin ? `<a class="btn gold small" href="#gira">${ICON.plus}Nova gira</a>` : "", "Agenda do terreiro")}
+    <main class="main">${body}</main>
+    ${nav("giras")}
+  </div>`;
+}
+
+function eventFormView(id) {
+  const existing = id ? state.events.find((e) => e.id === id) : null;
+  if (id && !existing) {
+    return `<div class="screen">${header("Gira")}
+      <main class="main"><div class="card soft"><p class="text">Esta gira não foi encontrada.</p></div>
+      <a class="btn outline" href="#giras">Voltar às giras</a></main>${nav("giras")}</div>`;
+  }
+  const e = existing || { name: "", date: "", time: "", description: "" };
+  return `<div class="screen">
+    ${header(existing ? "Editar gira" : "Nova gira")}
+    <form data-form="event" data-id="${esc(id || "")}" novalidate style="flex:1;min-height:0;display:flex;flex-direction:column">
+      <div class="main">
+        <div class="field">
+          <label for="e-name">Nome da gira ou festa</label>
+          <input class="input" id="e-name" name="name" maxlength="80" autocomplete="off" placeholder="Ex.: Gira de Caboclos" value="${esc(e.name)}">
+        </div>
+        <div class="row" style="align-items:flex-start;gap:10px">
+          <div class="field grow">
+            <label for="e-date">Data</label>
+            <input class="input" id="e-date" name="date" type="date" value="${esc(e.date)}">
+          </div>
+          <div class="field grow">
+            <label for="e-time">Horário</label>
+            <input class="input" id="e-time" name="time" type="time" value="${esc(e.time || "")}">
+          </div>
+        </div>
+        <div class="field">
+          <label for="e-desc">Descrição (opcional)</label>
+          <textarea class="input" id="e-desc" name="description" maxlength="300" placeholder="Ex.: traje branco, chegar às 18h30">${esc(e.description || "")}</textarea>
+        </div>
+        <div id="event-err" class="err" role="alert" hidden></div>
+        ${existing ? `<button type="button" class="btn link" style="align-self:flex-start" data-action="delete-event" data-id="${esc(id)}">Excluir esta gira</button>` : ""}
+      </div>
+      <div class="sticky-actions">
+        <a class="btn ghost grow" href="#giras">Cancelar</a>
+        <button class="btn primary" type="submit" style="flex:1.6">Salvar gira</button>
+      </div>
+    </form>
+  </div>`;
+}
+
+/* ---- Início, áreas e avisos --------------------------------------- */
+const sortG = (a, b) => String(a.name).localeCompare(String(b.name), "pt-BR", { sensitivity: "base" });
+
+function homeData() {
+  const me = state.user.uid;
+  const admin = isAdmin();
+  const today = todayStr();
+  const inList = new Set(openRestock().map((r) => r.itemId));
+  const upcomingEvents = state.events.filter((e) => e.date >= today).sort(dateSort);
+  const openEventIds = new Set(upcomingEvents.filter((e) => e.listOpen).map((e) => e.id));
+  return {
+    me, admin,
+    takeCount: openRestock().filter((r) => remaining(r) > 0).length,
+    alertCount: admin ? state.items.filter((i) => isAlert(i) && !inList.has(i.id)).length : 0,
+    latest: latestBatch(),
+    mine: myCurrentDate(),
+    toAnswer: state.swaps.filter((w) => w.targetUid === me && w.status === "pending_colleague").length,
+    toDecide: admin ? state.swaps.filter((w) => w.status === "pending_admin" && (w.fromUid !== me || isOwner())).length : 0,
+    pendingPeople: admin ? state.users.filter((u) => u.status === "pending").length : 0,
+    nextEvent: upcomingEvents[0],
+    eventWaiting: state.eventItems.filter((i) => openEventIds.has(i.eventId) && i.status === "open" && remaining(i) > 0).length
+  };
+}
+
+function areas() {
+  const h = homeData();
+  const iHaveGuides = state.guides.some((g) => g.ownerUid === h.me);
+  const camboneOfSomeone = Object.values(state.links).some((l) => (l.cambones || []).includes(h.me));
+  return [
+    { id: "reposicao", href: "#reposicao", icon: ICON.cart, label: "Reposição", badge: h.takeCount, nav: true },
+    { id: "estoque", href: "#estoque", icon: ICON.box, label: "Estoque", badge: h.alertCount, nav: true, show: h.admin },
+    { id: "limpeza", href: "#limpeza", icon: ICON.clean, label: "Escala de limpeza", badge: h.admin ? h.toDecide : (h.latest && !h.mine ? 1 : 0) + h.toAnswer, nav: true },
+    { id: "giras", href: "#giras", icon: ICON.star, label: "Giras", badge: h.eventWaiting, nav: true },
+    { id: "guias", href: "#guias", icon: ICON.guide, label: "Meus guias", sub: "Suas entidades", show: h.admin || isMediumUser(state.profile) || iHaveGuides },
+    { id: "meumedium", href: "#meumedium", icon: ICON.heart, label: h.admin ? "Guias dos médiuns" : "Meu médium", sub: "Somente leitura", show: h.admin || camboneOfSomeone },
+    { id: "curimba", href: "#curimba", icon: ICON.drum, label: "Curimba", sub: "Saudar os guias da gira", show: isCurimba() },
+    { id: "pontos", href: "#pontos", icon: ICON.note, label: "Pontos", sub: "Letras dos pontos" },
+    { id: "pessoas", href: "#pessoas", icon: ICON.people, label: "Pessoas", sub: h.admin ? "Cadastros, hierarquia e cambones" : "Membros da casa", badge: h.pendingPeople }
+  ].filter((a) => a.show !== false);
+}
+
+function avisos() {
+  const h = homeData();
+  const list = [];
+  const add = (tone, text, href) => list.push({ tone, text, href });
+  const plural = (n, um, varios) => (n === 1 ? "1 " + um : n + " " + varios);
+  if (h.pendingPeople) add("blue", plural(h.pendingPeople, "cadastro aguardando aprovação", "cadastros aguardando aprovação"), "#pessoas");
+  if (h.toDecide) add("blue", plural(h.toDecide, "pedido de troca espera sua decisão", "pedidos de troca esperam sua decisão"), "#limpeza");
+  if (h.toAnswer) add("blue", plural(h.toAnswer, "pedido de troca espera sua resposta", "pedidos de troca esperam sua resposta"), "#limpeza");
+  if (h.latest && !h.mine) add("amber", "Escolha sua data de limpeza (obrigatório)", "#limpeza");
+  else if (h.mine) add("green", "Sua limpeza: " + dayLabel(h.mine), "#limpeza");
+  if (h.alertCount) add("amber", plural(h.alertCount, "item abaixo do mínimo, fora da lista de reposição", "itens abaixo do mínimo, fora da lista de reposição"), "#reposicao");
+  if (h.takeCount) add("yellow", plural(h.takeCount, "item da reposição espera alguém assumir", "itens da reposição esperam alguém assumir"), "#reposicao");
+  if (h.nextEvent) {
+    add("yellow", "Próxima gira: " + h.nextEvent.name + " · " + dayLabel(h.nextEvent) + (h.eventWaiting ? " · " + plural(h.eventWaiting, "pedido espera alguém", "pedidos esperam alguém") : ""), "#giras");
+  }
+  return list;
+}
+
+function homeView() {
+  const tone = { blue: "var(--blue)", amber: "var(--amber)", green: "var(--green)", yellow: "var(--yellow)" };
+  const items = avisos();
+  const avisosHtml = items.length
+    ? `<div class="avisos">${items.map((a) => `<a class="aviso" href="${a.href}"><span class="dot" style="background:${tone[a.tone]}"></span><span class="grow">${esc(a.text)}</span><span class="go" aria-hidden="true">›</span></a>`).join("")}</div>`
+    : `<div class="card soft"><p class="text">Tudo em dia por aqui.</p></div>`;
+  const tiles = areas().map((a) => `<a class="tile" href="${a.href}"><span class="ti">${a.icon}</span>${esc(a.label)}${a.badge ? `<span class="bd" aria-label="${a.badge} pendentes">${a.badge}</span>` : ""}</a>`).join("");
+  return `<div class="screen">
+    ${header("Olá, " + state.profile.short)}
+    <main class="main">
+      <div class="label">AVISOS</div>
+      ${avisosHtml}
+      <div class="label" style="margin-top:6px">ÁREAS</div>
+      <div class="tiles">${tiles}</div>
+    </main>
+    ${nav("inicio")}
+  </div>`;
+}
+
+/* ---- Guias (só os meus) e Meu médium ------------------------------ */
+function guidesView() {
+  const me = state.user.uid;
+  const mine = state.guides.filter((g) => g.ownerUid === me).sort(sortG);
+  const body = `<div class="label">MEUS GUIAS (${mine.length})</div>` + (mine.length
+    ? mine.map((g) => guideCard(g, true)).join("")
+    : `<div class="card soft"><p class="text">Você ainda não cadastrou nenhum guia. Toque em Novo guia para começar.</p></div>`);
+  return `<div class="screen">
+    ${header("Meus guias", `<a class="btn gold small" href="#guia">${ICON.plus}Novo guia</a>`)}
+    <main class="main">${body}</main>
+    ${nav("guias")}
+  </div>`;
+}
+
+function myMediumView() {
+  const me = state.user.uid;
+  const admin = isAdmin();
+  const ids = new Set();
+  if (admin) {
+    state.users.filter((u) => u.status === "approved" && isMediumUser(u)).forEach((u) => ids.add(u.uid));
+    state.guides.forEach((g) => ids.add(g.ownerUid));
+  } else {
+    Object.entries(state.links).forEach(([m, l]) => { if ((l.cambones || []).includes(me)) ids.add(m); });
+  }
+  const mediums = [...ids].map(userById).filter(Boolean).sort(byName);
+  if (!mediums.some((m) => m.uid === state.mmSel)) state.mmSel = mediums[0] ? mediums[0].uid : null;
+  const sel = mediums.find((m) => m.uid === state.mmSel);
+  const chips = mediums.length > 1
+    ? `<div class="chips" role="group" aria-label="Escolher médium">${mediums.map((m) => `<button class="chipbtn" data-action="pick-medium" data-uid="${esc(m.uid)}" aria-pressed="${m.uid === state.mmSel}">${esc(m.name)}</button>`).join("")}</div>`
+    : "";
+  let body;
+  if (!sel) {
+    body = `<div class="card soft"><p class="text">${admin ? "Nenhum guia cadastrado ainda." : "Você ainda não foi associado a nenhum médium. Fale com um administrador."}</p></div>`;
+  } else {
+    const list = state.guides.filter((g) => g.ownerUid === sel.uid).sort(sortG);
+    body = `<p class="sub">Somente leitura. Quem edita estes guias é ${esc(sel.name)}.</p>` + (list.length
+      ? list.map((g) => guideCard(g, false)).join("")
+      : `<div class="card soft"><p class="text">${esc(sel.name)} ainda não cadastrou guias.</p></div>`);
+  }
+  const sub = sel ? (mediums.length === 1 ? "Guias de " + sel.name : "Somente leitura") : "";
+  return `<div class="screen">
+    ${header(admin ? "Guias dos médiuns" : "Meu médium", "", sub)}
+    ${chips}
+    <main class="main">${body}</main>
+    ${nav("meumedium")}
+  </div>`;
+}
+
+/* ---- Curimba ------------------------------------------------------- */
+function curimbaView() {
+  const byCat = {};
+  state.guides.forEach((g) => { (byCat[g.category] = byCat[g.category] || []).push(g); });
+  const cats = CATS.filter((c) => byCat[c.id]);
+  if (state.curSel && !byCat[state.curSel]) state.curSel = "";
+  const chips = cats.map((c) => `<button class="cchip" data-action="pick-curimba" data-cat="${c.id}" aria-pressed="${state.curSel === c.id}">${catIcon(c, 38)}<span>${esc(c.label)} <span class="n">${byCat[c.id].length}</span></span></button>`).join("");
+  let body;
+  if (!cats.length) {
+    body = `<div class="card soft"><p class="text">Ainda não há guias cadastrados.</p></div>`;
+  } else if (!state.curSel) {
+    body = `<div class="card soft"><p class="text">Toque na linhagem que está na gira para ver o médium e o guia.</p></div>`;
+  } else {
+    const cat = CAT_BY_ID[state.curSel];
+    const list = byCat[state.curSel].slice().sort((a, b) =>
+      String(nameOf(a.ownerUid)).localeCompare(String(nameOf(b.ownerUid)), "pt-BR", { sensitivity: "base" }) || sortG(a, b));
+    body = `<div class="row">
+        <div class="grow"><p class="title">${esc(cat.label)}</p><p class="sub">${list.length} ${list.length === 1 ? "guia" : "guias"}</p></div>
+        <button class="btn outline small" data-action="goto-points" data-cat="${cat.id}">Pontos de ${esc(cat.label)}</button>
+      </div>`
+      + list.map((g) => `<div class="bigcard" style="border-left-color:${cat.fg}"><p class="big-guide">${esc(g.name)}</p><p class="big-medium">${esc(nameOf(g.ownerUid))}</p></div>`).join("");
+  }
+  return `<div class="screen">
+    ${header("Curimba", "", "Médium e guia de cada linhagem")}
+    <div class="cbar" role="group" aria-label="Linhagem na gira">${chips}</div>
+    <main class="main">${body}</main>
+    ${nav("curimba")}
+  </div>`;
+}
+
+/* ---- Pontos (letras) ----------------------------------------------- */
+const ptCanEdit = () => isAdmin() || isCurimba();
+const ptSorted = () => state.points.slice().sort((a, b) => String(a.title).localeCompare(String(b.title), "pt-BR", { sensitivity: "base" }));
+function ptFiltered() {
+  const q = norm(state.ptQuery);
+  return ptSorted().filter((p) =>
+    (state.ptCat === "all" || (state.ptCat === "_" ? !p.category : p.category === state.ptCat))
+    && (!q || norm(p.title).includes(q) || norm(p.lyrics).includes(q)));
+}
+function ptListHtml() {
+  if (!state.pointsLoaded) return `<p class="sub">Carregando pontos…</p>`;
+  const list = ptFiltered();
+  if (!list.length) return `<div class="card soft"><p class="text">${state.points.length ? "Nenhum ponto encontrado." : "Nenhum ponto cadastrado ainda."}</p></div>`;
+  return `<p class="sub">${list.length} ${list.length === 1 ? "ponto" : "pontos"}</p><div>${list.map((p) => {
+    const cat = CAT_BY_ID[p.category];
+    return `<a class="prow" href="#ponto/${esc(p.id)}"><span class="grow"><span class="name" style="display:block">${esc(p.title)}</span>${cat ? `<span class="sub" style="display:block">${esc(cat.label)}</span>` : ""}</span><span aria-hidden="true" style="color:var(--muted);font-size:18px">›</span></a>`;
+  }).join("")}</div>`;
+}
+
+function pointsView() {
+  const used = CATS.filter((c) => c.id === state.ptCat || state.points.some((p) => p.category === c.id));
+  const hasNone = state.points.some((p) => !p.category);
+  const chip = (v, label) => `<button class="chipbtn" data-action="pt-cat" data-cat="${esc(v)}" aria-pressed="${state.ptCat === v}">${esc(label)}</button>`;
+  const canEdit = ptCanEdit();
+  return `<div class="screen">
+    ${header("Pontos", canEdit ? `<a class="btn gold small" href="#editar-ponto">${ICON.plus}Novo</a>` : "", "Letras dos pontos")}
+    <div class="chips" role="group" aria-label="Filtrar por linhagem">${chip("all", "Todos")}${used.map((c) => chip(c.id, c.label)).join("")}${hasNone ? chip("_", "Sem linhagem") : ""}</div>
+    <main class="main">
+      <label for="pt-q" style="position:absolute;left:-9999px">Buscar pontos</label>
+      <input class="input" type="search" id="pt-q" data-keep autocomplete="off" placeholder="Buscar por título ou trecho da letra" value="${esc(state.ptQuery)}">
+      ${canEdit ? `<a class="btn outline small" href="#importar" style="align-self:flex-start">Importar vários pontos</a>` : ""}
+      <div id="pt-list">${ptListHtml()}</div>
+    </main>
+    ${nav("pontos")}
+  </div>`;
+}
+
+function pointReaderView(id) {
+  const p = state.points.find((x) => x.id === id);
+  if (!p) {
+    if (!state.pointsLoaded) return loadingScreen();
+    return `<div class="screen">${header("Ponto")}<main class="main"><div class="card soft"><p class="text">Este ponto não foi encontrado.</p></div>
+      <a class="btn outline" href="#pontos">Voltar aos pontos</a></main>${nav("pontos")}</div>`;
+  }
+  const list = ptFiltered();
+  const idx = list.findIndex((x) => x.id === id);
+  const prev = idx > 0 ? list[idx - 1] : null;
+  const next = idx >= 0 && idx < list.length - 1 ? list[idx + 1] : null;
+  const cat = CAT_BY_ID[p.category];
+  return `<div class="screen">
+    ${header(p.title, ptCanEdit() ? `<a class="iconbtn" href="#editar-ponto/${esc(p.id)}" aria-label="Editar ponto">${ICON.pencil}</a>` : "", cat ? cat.label : "Ponto")}
+    <main class="main">
+      <div class="btns" style="align-items:center">
+        <button class="btn ghost small" data-action="font" data-dir="-1" aria-label="Diminuir a letra">A−</button>
+        <button class="btn ghost small" data-action="font" data-dir="1" aria-label="Aumentar a letra">A+</button>
+        <span class="grow"></span>
+        <a class="btn link" href="#pontos">Lista</a>
+      </div>
+      <div class="lyrics" style="font-size:${state.ptFont}px">${esc(p.lyrics)}</div>
+      <div class="btns">
+        ${prev ? `<a class="btn outline small grow" href="#ponto/${esc(prev.id)}">← Anterior</a>` : `<span class="grow"></span>`}
+        ${next ? `<a class="btn outline small grow" href="#ponto/${esc(next.id)}">Próximo →</a>` : `<span class="grow"></span>`}
+      </div>
+    </main>
+    ${nav("ponto")}
+  </div>`;
+}
+
+function catSelectOptions(selected) {
+  return `<option value="">Sem linhagem</option>` +
+    `<optgroup label="Caboclos">${CATS.filter((c) => c.kind === "caboclo").map((c) => `<option value="${c.id}"${c.id === selected ? " selected" : ""}>${esc(c.label)}</option>`).join("")}</optgroup>` +
+    `<optgroup label="Guias de consulta">${CATS.filter((c) => c.kind === "consulta").map((c) => `<option value="${c.id}"${c.id === selected ? " selected" : ""}>${esc(c.label)}</option>`).join("")}</optgroup>`;
+}
+
+function pointFormView(id) {
+  if (!ptCanEdit()) return homeView();
+  const existing = id ? state.points.find((p) => p.id === id) : null;
+  if (id && !existing) {
+    if (!state.pointsLoaded) return loadingScreen();
+    return `<div class="screen">${header("Ponto")}<main class="main"><div class="card soft"><p class="text">Este ponto não foi encontrado.</p></div>
+      <a class="btn outline" href="#pontos">Voltar aos pontos</a></main>${nav("pontos")}</div>`;
+  }
+  const p = existing || { title: "", category: state.ptCat !== "all" && state.ptCat !== "_" ? state.ptCat : "", lyrics: "" };
+  return `<div class="screen">
+    ${header(existing ? "Editar ponto" : "Novo ponto")}
+    <form data-form="point" data-id="${esc(id || "")}" novalidate style="flex:1;min-height:0;display:flex;flex-direction:column">
+      <div class="main">
+        <div class="field">
+          <label for="p-title">Título</label>
+          <input class="input" id="p-title" name="title" maxlength="100" autocomplete="off" placeholder="Ex.: Ponto de abertura" value="${esc(p.title)}">
+        </div>
+        <div class="field">
+          <label for="p-cat">Linhagem</label>
+          <select class="input" id="p-cat" name="category">${catSelectOptions(p.category)}</select>
+        </div>
+        <div class="field">
+          <label for="p-lyrics">Letra</label>
+          <textarea class="input" id="p-lyrics" name="lyrics" maxlength="5000" style="min-height:260px" placeholder="Cole ou escreva a letra aqui">${esc(p.lyrics)}</textarea>
+        </div>
+        <div id="point-err" class="err" role="alert" hidden></div>
+        ${existing ? `<button type="button" class="btn link" style="align-self:flex-start" data-action="delete-point" data-id="${esc(id)}">Excluir este ponto</button>` : ""}
+      </div>
+      <div class="sticky-actions">
+        <a class="btn ghost grow" href="${existing ? "#ponto/" + esc(id) : "#pontos"}">Cancelar</a>
+        <button class="btn primary" type="submit" style="flex:1.6">Salvar ponto</button>
+      </div>
+    </form>
+  </div>`;
+}
+
+// Lê o texto colado e separa os pontos.
+// Formato 1: cada ponto começa com uma linha "# Título" (ou "# Título | Linhagem").
+// Formato 2: pontos separados por uma linha com "---"; a primeira linha de cada bloco é o título.
+function catByText(t) {
+  const n = norm(t).replace(/[^a-z0-9]/g, "");
+  return CATS.find((c) => c.id.replace(/[^a-z0-9]/g, "") === n || norm(c.label).replace(/[^a-z0-9]/g, "") === n);
+}
+function parsePoints(text, defaultCat) {
+  const lines = String(text || "").replace(/\r/g, "").split("\n");
+  const blocks = [];
+  if (lines.some((l) => /^\s*#\s*\S/.test(l))) {
+    let cur = null;
+    lines.forEach((l) => {
+      const m = l.match(/^\s*#\s*(.+?)\s*$/);
+      if (m) { cur = { head: m[1], body: [] }; blocks.push(cur); } else if (cur) { cur.body.push(l); }
+    });
+  } else {
+    let cur = [];
+    const flush = () => {
+      const first = cur.findIndex((x) => x.trim());
+      if (first >= 0) blocks.push({ head: cur[first].trim(), body: cur.slice(first + 1) });
+      cur = [];
+    };
+    lines.forEach((l) => { if (/^\s*-{3,}\s*$/.test(l)) flush(); else cur.push(l); });
+    flush();
+  }
+  const out = { points: [], ignored: 0, unknownCats: [] };
+  blocks.forEach((b) => {
+    let title = b.head;
+    let category = defaultCat || "";
+    const parts = b.head.split("|");
+    if (parts.length > 1) {
+      title = parts[0].trim();
+      const found = catByText(parts.slice(1).join("|"));
+      if (found) category = found.id; else if (parts.slice(1).join("|").trim()) out.unknownCats.push(parts.slice(1).join("|").trim());
+    }
+    const lyrics = b.body.join("\n").trim();
+    if (!title || !lyrics) { out.ignored++; return; }
+    out.points.push({ title: title.slice(0, 100), category, lyrics: lyrics.slice(0, 5000) });
+  });
+  return out;
+}
+function importSummaryHtml(text, defaultCat) {
+  if (!String(text || "").trim()) return "Cole os pontos acima para ver quantos foram encontrados.";
+  const r = parsePoints(text, defaultCat);
+  let h = `<strong>${r.points.length}</strong> ${r.points.length === 1 ? "ponto encontrado" : "pontos encontrados"}`;
+  if (r.points.length) h += ": " + r.points.slice(0, 4).map((p) => esc(p.title)).join(", ") + (r.points.length > 4 ? "…" : "");
+  if (r.ignored) h += `. ${r.ignored} sem título ou sem letra, será ignorado.`;
+  if (r.unknownCats.length) h += `. Linhagem não reconhecida: ${esc([...new Set(r.unknownCats)].join(", "))} (ficará com a linhagem padrão).`;
+  return h;
+}
+
+function importView() {
+  if (!ptCanEdit()) return homeView();
+  return `<div class="screen">
+    ${header("Importar pontos", "", "Vários de uma vez")}
+    <form data-form="import" novalidate style="flex:1;min-height:0;display:flex;flex-direction:column">
+      <div class="main">
+        <div class="card soft">
+          <div class="label">COMO COLAR</div>
+          <p class="text">Cada ponto começa com uma linha que tem # e o título, seguida da letra. Para indicar a linhagem de um ponto, escreva depois do título: # Título | Oxóssi.</p>
+          <pre style="margin:0;font-family:inherit;font-size:13px;font-weight:600;background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:10px;white-space:pre-wrap"># Ponto de abertura | Oxóssi
+Primeira linha da letra
+Segunda linha da letra
+
+# Outro ponto
+Letra do outro ponto</pre>
+          <p class="sub">Se preferir, separe os pontos com uma linha só de três traços (---). Nesse caso, a primeira linha de cada bloco é o título.</p>
+        </div>
+        <div class="field">
+          <label for="imp-cat">Linhagem padrão (para os pontos sem linhagem indicada)</label>
+          <select class="input" id="imp-cat" name="category">${catSelectOptions("")}</select>
+        </div>
+        <div class="field">
+          <label for="imp-text">Pontos</label>
+          <textarea class="input" id="imp-text" name="bulk" style="min-height:240px" placeholder="Cole aqui os pontos"></textarea>
+        </div>
+        <p class="sub" id="import-count" aria-live="polite">${importSummaryHtml("", "")}</p>
+        <div id="import-err" class="err" role="alert" hidden></div>
+      </div>
+      <div class="sticky-actions">
+        <a class="btn ghost grow" href="#pontos">Cancelar</a>
+        <button class="btn primary" type="submit" style="flex:1.6">Importar pontos</button>
+      </div>
+    </form>
+  </div>`;
+}
+
+/* ---- Mais ---------------------------------------------------------- */
+function moreView() {
+  const entry = (a) => `<a class="card" href="${a.href}" style="text-decoration:none;color:inherit;flex-direction:row;align-items:center;gap:12px;min-height:64px">
+    <span style="color:var(--red);flex:none">${a.icon}</span>
+    <span class="grow"><span class="name" style="display:block">${esc(a.label)}</span><span class="sub" style="display:block">${esc(a.sub || "")}</span></span>
+    ${a.badge ? `<span class="chip count" style="background:var(--red)">${a.badge}</span>` : ""}</a>`;
+  const p = state.profile;
+  return `<div class="screen">
+    ${header("Mais", "", "Outras áreas do app")}
+    <main class="main">
+      ${areas().filter((a) => !a.nav).map(entry).join("")}
+      <form data-form="alias" class="card" novalidate>
+        <div class="label">COMO VOCÊ APARECE NO APP</div>
+        <label for="alias-self" style="position:absolute;left:-9999px">Seu nome no terreiro</label>
+        <input class="input" id="alias-self" name="alias" data-keep maxlength="60" autocomplete="off" placeholder="${esc(p.googleName)}" value="${esc(p.alias || "")}">
+        <p class="sub">Nome da sua conta Google: ${esc(p.googleName)}. Deixe em branco para usar esse nome.</p>
+        <button class="btn outline small" type="submit">Salvar nome</button>
+      </form>
+      <button class="btn ghost" data-action="logout">Sair da conta</button>
+    </main>
+    ${nav("mais")}
+  </div>`;
+}
+
+/* ---- Roteamento de telas ----------------------------------------- */
+function screen() {
+  if (state.loading) return loadingScreen();
+  if (!state.user) return loginScreen();
+  if (state.fatal) return errorScreen();
+  if (!state.profile || state.contact === undefined) return loadingScreen();
+  if (!state.contact || !state.contact.phone) return phoneScreen();
+  if (state.profile.status === "pending") return pendingScreen();
+  if (state.profile.status === "rejected") return rejectedScreen();
+  const r = route();
+  if (r.view === "pessoas") return peopleView();
+  if (r.view === "cambones") return isAdmin() ? camboneView() : peopleView();
+  if (r.view === "guias") return guidesView();
+  if (r.view === "guia") return guideFormView(r.id);
+  if (r.view === "estoque" || r.view === "revisao") return isAdmin() ? stockView() : homeView();
+  if (r.view === "item") return isAdmin() ? itemFormView(r.id) : homeView();
+  if (r.view === "reposicao") return restockView();
+  if (r.view === "limpeza") return limpezaView();
+  if (r.view === "giras") return eventsView();
+  if (r.view === "gira") return isAdmin() ? eventFormView(r.id) : homeView();
+  if (r.view === "mais") return moreView();
+  if (r.view === "meumedium") return (isAdmin() || Object.values(state.links).some((l) => (l.cambones || []).includes(state.user.uid))) ? myMediumView() : homeView();
+  if (r.view === "curimba") return isCurimba() ? curimbaView() : homeView();
+  if (r.view === "pontos") return pointsView();
+  if (r.view === "ponto") return pointReaderView(r.id);
+  if (r.view === "pontoform") return pointFormView(r.id);
+  if (r.view === "importar") return importView();
+  if (r.view === "data") return isAdmin() ? cleaningFormView(r.id) : homeView();
+  if (r.view === "presenca") return isAdmin() ? presenceView() : homeView();
+  return homeView();
+}
+
+/* ------------------------------------------------------------------ */
+/* Renderização                                                        */
+/* ------------------------------------------------------------------ */
+function isTyping() {
+  const a = document.activeElement;
+  if (!a) return false;
+  if (a.tagName === "SELECT") return true;
+  if (a.tagName === "TEXTAREA") return true;
+  return a.tagName === "INPUT" && (a.classList.contains("hier") || a.id === "phone" || a.hasAttribute("data-keep"));
+}
+
+function render() {
+  ensurePoints();
+  if (isTyping()) { renderPending = true; return; }
+  // Formulário de guia aberto: não apaga o que a pessoa já digitou.
+  if (state.user && isApproved() && document.querySelector('form[data-form="guide"], form[data-form="item"], form[data-form="cleaning"], form[data-form="event"], form[data-form="point"], form[data-form="import"], form[data-form="alias"]') && render.lastHash === location.hash) {
+    renderPending = false;
+    return;
+  }
+  renderPending = false;
+  document.getElementById("app").innerHTML = screen();
+  const main = document.querySelector(".main");
+  if (main && render.lastHash !== location.hash) { main.scrollTop = 0; }
+  render.lastHash = location.hash;
+  if (route().view === "curimba") {
+    const on = document.querySelector('.cchip[aria-pressed="true"]');
+    if (on && on.scrollIntoView) on.scrollIntoView({ inline: "center", block: "nearest" });
+  }
+}
+function forceRender() { render.lastHash = null; render(); }
+
+// Os pontos só são baixados quando alguém abre a tela de pontos.
+function ensurePoints() {
+  if (state.pointsStarted || !state.user || !isApproved()) return;
+  if (!["pontos", "ponto", "pontoform", "importar"].includes(route().view)) return;
+  state.pointsStarted = true;
+  dataUnsubs.push(onSnapshot(collection(db, "points"), (snap) => {
+    state.points = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+    state.pointsLoaded = true;
+    render();
+  }, fatal));
+}
+
+document.addEventListener("focusout", () => {
+  setTimeout(() => { if (renderPending && !isTyping()) render(); }, 50);
+});
+document.addEventListener("toggle", (ev) => {
+  const d = ev.target;
+  if (d && d.dataset && d.dataset.det) state.openDetails[d.dataset.det] = d.open;
+}, true);
+window.addEventListener("hashchange", () => { render.lastHash = null; render(); });
+
+/* ------------------------------------------------------------------ */
+/* Dados                                                               */
+/* ------------------------------------------------------------------ */
+function stopData() {
+  dataUnsubs.forEach((u) => u());
+  dataUnsubs = [];
+  dataKey = "";
+  guideUnsubs.forEach((u) => u());
+  guideUnsubs.clear();
+  guideSnaps.clear();
+  state.users = [];
+  state.contacts = {};
+  state.links = {};
+  state.guides = [];
+  state.guidesLoaded = false;
+  swapUnsubs.forEach((u) => u());
+  swapUnsubs.clear();
+  swapSnaps.clear();
+  state.points = [];
+  state.pointsStarted = false;
+  state.pointsLoaded = false;
+  state.events = [];
+  state.eventItems = [];
+  state.cleanings = [];
+  state.swaps = [];
+  state.swapPanel = null;
+  state.items = [];
+  state.restock = [];
+  state.meta = null;
+  state.openPledge = null;
+  state.openReceive = null;
+}
+
+function stopAll() {
+  sessionUnsubs.forEach((u) => u());
+  sessionUnsubs = [];
+  stopData();
+}
+
+function fatal(e) {
+  console.error(e);
+  state.fatal = errMsg(e);
+  render();
+}
+
+async function ensureProfile(user) {
+  const ref = doc(db, "users", user.uid);
+  const snap = await getDoc(ref);
+  if (snap.exists()) return;
+  const email = (user.email || "").toLowerCase();
+  const owner = email === OWNER_EMAIL && user.emailVerified;
+  await setDoc(ref, {
+    name: user.displayName || email.split("@")[0] || "Sem nome",
+    photoURL: user.photoURL || "",
+    status: owner ? "approved" : "pending",
+    role: owner ? "owner" : "member",
+    hierarchy: "",
+    createdAt: serverTimestamp()
+  });
+}
+
+function rebuildGuides() {
+  const map = new Map();
+  guideSnaps.forEach((list) => list.forEach((g) => map.set(g.id, g)));
+  state.guides = [...map.values()];
+}
+
+// Quais guias assinar: administradores veem todos; os demais veem os próprios
+// e os dos médiuns de quem são cambones.
+function syncGuides() {
+  if (!isApproved()) return;
+  const uid = state.user.uid;
+  const wanted = new Set();
+  if (isAdmin() || isCurimba()) {
+    wanted.add("all");
+  } else {
+    wanted.add("own");
+    Object.entries(state.links).forEach(([mid, l]) => {
+      if ((l.cambones || []).includes(uid)) wanted.add("of:" + mid);
+    });
+  }
+  [...guideUnsubs.keys()].forEach((k) => {
+    if (!wanted.has(k)) {
+      guideUnsubs.get(k)();
+      guideUnsubs.delete(k);
+      guideSnaps.delete(k);
+      rebuildGuides();
+    }
+  });
+  wanted.forEach((k) => {
+    if (guideUnsubs.has(k)) return;
+    const q = k === "all"
+      ? collection(db, "guides")
+      : query(collection(db, "guides"), where("ownerUid", "==", k === "own" ? uid : k.slice(3)));
+    guideUnsubs.set(k, onSnapshot(q, (snap) => {
+      guideSnaps.set(k, snap.docs.map((d) => ({ id: d.id, ...d.data() })));
+      state.guidesLoaded = true;
+      rebuildGuides();
+      render();
+    }, (e) => {
+      console.warn("guias:", k, e);
+      guideUnsubs.delete(k);
+      guideSnaps.delete(k);
+      state.guidesLoaded = true;
+      rebuildGuides();
+      render();
+    }));
+  });
+}
+
+function startData() {
+  const key = isApproved() ? (isAdmin() ? "admin" : "member") : "";
+  if (key === dataKey) return;
+  stopData();
+  dataKey = key;
+  if (!key) return;
+
+  dataUnsubs.push(onSnapshot(collection(db, "users"), (snap) => {
+    state.users = snap.docs.map((d) => withDisplayName(d.id, d.data()));
+    render();
+  }, fatal));
+
+  dataUnsubs.push(onSnapshot(collection(db, "links"), (snap) => {
+    const map = {};
+    snap.docs.forEach((d) => { map[d.id] = d.data(); });
+    state.links = map;
+    syncGuides();
+    render();
+  }, fatal));
+
+  dataUnsubs.push(onSnapshot(
+    key === "admin" ? collection(db, "cleanings") : query(collection(db, "cleanings"), where("batch", ">", 0)),
+    (snap) => {
+      state.cleanings = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      render();
+    }, fatal));
+
+  dataUnsubs.push(onSnapshot(collection(db, "events"), (snap) => {
+    state.events = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+    render();
+  }, fatal));
+  dataUnsubs.push(onSnapshot(collection(db, "eventItems"), (snap) => {
+    state.eventItems = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+    render();
+  }, fatal));
+
+  const uid = state.user.uid;
+  const swapQueries = key === "admin"
+    ? { all: collection(db, "swaps") }
+    : { from: query(collection(db, "swaps"), where("fromUid", "==", uid)),
+        to: query(collection(db, "swaps"), where("targetUid", "==", uid)) };
+  Object.entries(swapQueries).forEach(([k, q]) => {
+    swapUnsubs.set(k, onSnapshot(q, (snap) => {
+      swapSnaps.set(k, snap.docs.map((d) => ({ id: d.id, ...d.data() })));
+      const map = new Map();
+      swapSnaps.forEach((list) => list.forEach((w) => map.set(w.id, w)));
+      state.swaps = [...map.values()];
+      render();
+    }, (e) => console.warn("trocas:", k, e)));
+  });
+
+  dataUnsubs.push(onSnapshot(collection(db, "restock"), (snap) => {
+    state.restock = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+    render();
+  }, fatal));
+
+  if (key === "admin") {
+    dataUnsubs.push(onSnapshot(collection(db, "items"), (snap) => {
+      state.items = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      render();
+    }, fatal));
+    dataUnsubs.push(onSnapshot(doc(db, "meta", "stock"), (snap) => {
+      state.meta = snap.exists() ? snap.data() : null;
+      render();
+    }, fatal));
+    dataUnsubs.push(onSnapshot(collection(db, "contacts"), (snap) => {
+      const map = {};
+      snap.docs.forEach((d) => { map[d.id] = d.data(); });
+      state.contacts = map;
+      render();
+    }, fatal));
+  }
+  syncGuides();
+}
+
+function startSession(user) {
+  sessionUnsubs.push(onSnapshot(doc(db, "users", user.uid), (snap) => {
+    state.profile = snap.exists() ? withDisplayName(snap.id, snap.data()) : null;
+    state.loading = false;
+    startData();
+    syncGuides();
+    render();
+  }, fatal));
+  sessionUnsubs.push(onSnapshot(doc(db, "contacts", user.uid), (snap) => {
+    state.contact = snap.exists() ? snap.data() : null;
+    render();
+  }, fatal));
+}
+
+onAuthStateChanged(auth, async (user) => {
+  stopAll();
+  state.user = user;
+  state.profile = null;
+  state.contact = undefined;
+  state.fatal = "";
+  if (!user) {
+    state.loading = false;
+    render();
+    return;
+  }
+  state.loading = true;
+  render();
+  try {
+    await ensureProfile(user);
+    startSession(user);
+  } catch (e) {
+    state.loading = false;
+    fatal(e);
+  }
+});
+
+/* ------------------------------------------------------------------ */
+/* Ações                                                               */
+/* ------------------------------------------------------------------ */
+async function login() {
+  state.loginError = "";
+  state.busy = true;
+  render();
+  const provider = new GoogleAuthProvider();
+  provider.setCustomParameters({ prompt: "select_account" });
+  try {
+    await signInWithPopup(auth, provider);
+  } catch (e) {
+    const code = e?.code || "";
+    if (code === "auth/popup-blocked" || code === "auth/operation-not-supported-in-this-environment") {
+      try { await signInWithRedirect(auth, provider); return; } catch (e2) { e = e2; }
+    }
+    const c = e?.code || "";
+    if (c === "auth/popup-closed-by-user" || c === "auth/cancelled-popup-request") {
+      state.loginError = "";
+    } else if (c === "auth/unauthorized-domain") {
+      state.loginError = "Este endereço ainda não está autorizado no Firebase. Peça ao administrador para adicioná-lo em Authentication > Configurações > Domínios autorizados.";
+    } else if (c === "auth/network-request-failed") {
+      state.loginError = "Sem conexão. Verifique a internet e tente de novo.";
+    } else {
+      state.loginError = "Não foi possível entrar. Tente de novo.";
+    }
+  } finally {
+    state.busy = false;
+    render();
+  }
+}
+
+async function savePhone(form) {
+  const raw = String(new FormData(form).get("phone") || "").trim();
+  const digits = raw.replace(/\D/g, "");
+  const errEl = document.getElementById("phone-err");
+  if (digits.length < 10 || digits.length > 13) {
+    errEl.textContent = "Digite o telefone com DDD, por exemplo (11) 90000-0000.";
+    errEl.hidden = false;
+    return;
+  }
+  errEl.hidden = true;
+  state.busy = true;
+  try {
+    await setDoc(doc(db, "contacts", state.user.uid), {
+      email: state.user.email,
+      phone: raw.slice(0, 25)
+    });
+  } catch (e) {
+    errEl.textContent = errMsg(e);
+    errEl.hidden = false;
+  } finally {
+    state.busy = false;
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  }
+}
+
+async function updateUser(uid, patch, okMsg) {
+  try {
+    await updateDoc(doc(db, "users", uid), patch);
+    if (okMsg) toast(okMsg);
+  } catch (e) {
+    toast(errMsg(e));
+  }
+}
+
+async function saveLinks(mediumUid, cambones, okMsg) {
+  try {
+    await setDoc(doc(db, "links", mediumUid), { cambones, updatedAt: serverTimestamp() });
+    if (okMsg) toast(okMsg);
+  } catch (e) {
+    toast(errMsg(e));
+  }
+}
+
+async function savePoint(form) {
+  const data = new FormData(form);
+  const id = form.dataset.id;
+  const title = String(data.get("title") || "").trim();
+  const category = String(data.get("category") || "");
+  const lyrics = String(data.get("lyrics") || "").trim();
+  const errEl = document.getElementById("point-err");
+  const fail = (msg) => { errEl.textContent = msg; errEl.hidden = false; errEl.scrollIntoView({ block: "nearest" }); };
+  if (!title) return fail("Escreva o título do ponto.");
+  if (!lyrics) return fail("Escreva a letra do ponto.");
+  errEl.hidden = true;
+  const payload = { title: title.slice(0, 100), category: CAT_BY_ID[category] ? category : "", lyrics: lyrics.slice(0, 5000) };
+  const btn = form.querySelector('button[type="submit"]');
+  btn.disabled = true;
+  try {
+    if (id) {
+      await updateDoc(doc(db, "points", id), { ...payload, updatedAt: serverTimestamp() });
+      toast("Ponto salvo.");
+      location.hash = "#ponto/" + id;
+    } else {
+      const ref = await addDoc(collection(db, "points"), { ...payload, createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
+      toast("Ponto salvo.");
+      location.hash = "#ponto/" + ref.id;
+    }
+  } catch (e) {
+    btn.disabled = false;
+    fail(errMsg(e));
+  }
+}
+
+async function importPoints(form) {
+  const errEl = document.getElementById("import-err");
+  const fail = (msg) => { errEl.textContent = msg; errEl.hidden = false; errEl.scrollIntoView({ block: "nearest" }); };
+  if (!state.pointsLoaded) return fail("Aguarde um instante: os pontos existentes ainda estão carregando.");
+  const text = String(new FormData(form).get("bulk") || "");
+  const defCat = String(new FormData(form).get("category") || "");
+  const r = parsePoints(text, defCat);
+  if (!r.points.length) return fail("Nenhum ponto encontrado. Confira se cada ponto tem um título (linha com #) e uma letra.");
+  const key = (p) => norm(p.title) + "|" + p.category;
+  const seen = new Set(state.points.map(key));
+  const fresh = [];
+  let dup = 0;
+  r.points.forEach((p) => { if (seen.has(key(p))) dup++; else { seen.add(key(p)); fresh.push(p); } });
+  if (!fresh.length) return fail("Todos os " + r.points.length + " pontos já estão cadastrados.");
+  if (!confirm("Importar " + fresh.length + (fresh.length === 1 ? " ponto?" : " pontos?") + (dup ? " " + dup + " já existe(m) e será(ão) ignorado(s)." : ""))) return;
+  errEl.hidden = true;
+  const btn = form.querySelector('button[type="submit"]');
+  btn.disabled = true;
+  try {
+    for (let i = 0; i < fresh.length; i += 400) {
+      const batch = writeBatch(db);
+      fresh.slice(i, i + 400).forEach((p) => batch.set(doc(collection(db, "points")), { ...p, createdAt: serverTimestamp(), updatedAt: serverTimestamp() }));
+      await batch.commit();
+    }
+    toast(fresh.length + (fresh.length === 1 ? " ponto importado." : " pontos importados."));
+    location.hash = "#pontos";
+  } catch (e) {
+    btn.disabled = false;
+    fail(errMsg(e));
+  }
+}
+
+async function saveAlias(form) {
+  const alias = String(new FormData(form).get("alias") || "").trim().slice(0, 60);
+  try {
+    await updateDoc(doc(db, "users", state.user.uid), { alias });
+    toast(alias ? "Nome salvo." : "Voltou a usar o nome do Google.");
+    forceRender();
+  } catch (e) {
+    toast(errMsg(e));
+  }
+}
+
+async function saveEvent(form) {
+  const data = new FormData(form);
+  const id = form.dataset.id;
+  const name = String(data.get("name") || "").trim();
+  const date = String(data.get("date") || "");
+  const time = String(data.get("time") || "");
+  const description = String(data.get("description") || "").trim();
+  const errEl = document.getElementById("event-err");
+  const fail = (msg) => { errEl.textContent = msg; errEl.hidden = false; errEl.scrollIntoView({ block: "nearest" }); };
+  if (!name) return fail("Escreva o nome da gira.");
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return fail("Escolha a data.");
+  errEl.hidden = true;
+  const payload = { name: name.slice(0, 80), date, time, description: description.slice(0, 300) };
+  const btn = form.querySelector('button[type="submit"]');
+  btn.disabled = true;
+  try {
+    if (id) {
+      await updateDoc(doc(db, "events", id), payload);
+    } else {
+      await addDoc(collection(db, "events"), { ...payload, listOpen: false, createdAt: serverTimestamp() });
+    }
+    toast("Gira salva.");
+    location.hash = "#giras";
+  } catch (e) {
+    btn.disabled = false;
+    fail(errMsg(e));
+  }
+}
+
+async function saveCleaning(form) {
+  const data = new FormData(form);
+  const id = form.dataset.id;
+  const date = String(data.get("date") || "");
+  const time = String(data.get("time") || "");
+  const focalUid = String(data.get("focalUid") || "");
+  const task = String(data.get("task") || "").trim();
+  const capacity = parseInt(String(data.get("capacity") || "").trim(), 10);
+  const errEl = document.getElementById("cleaning-err");
+  const fail = (msg) => { errEl.textContent = msg; errEl.hidden = false; errEl.scrollIntoView({ block: "nearest" }); };
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return fail("Escolha a data.");
+  if (!focalUid) return fail("Escolha a pessoa focal.");
+  if (!task) return fail("Escreva a tarefa principal.");
+  if (!(capacity >= 1 && capacity <= 200)) return fail("Digite o limite de pessoas, por exemplo 8.");
+  if (id) {
+    const cur = state.cleanings.find((c) => c.id === id);
+    if (cur && capacity < occupancy({ ...cur, focalUid, capacity })) {
+      return fail("Já há " + occupancy({ ...cur, focalUid, capacity }) + " pessoas nesta data. Tire alguém antes de reduzir o limite.");
+    }
+  }
+  errEl.hidden = true;
+  const payload = { date, time, focalUid, task: task.slice(0, 100), capacity };
+  const btn = form.querySelector('button[type="submit"]');
+  btn.disabled = true;
+  try {
+    if (id) {
+      await updateDoc(doc(db, "cleanings", id), payload);
+    } else {
+      await addDoc(collection(db, "cleanings"), {
+        ...payload, batch: 0, attendees: {}, attendance: {}, createdAt: serverTimestamp()
+      });
+    }
+    toast("Data salva.");
+    location.hash = "#limpeza";
+  } catch (e) {
+    btn.disabled = false;
+    fail(errMsg(e));
+  }
+}
+
+async function saveItem(form) {
+  const data = new FormData(form);
+  const id = form.dataset.id;
+  const name = String(data.get("name") || "").trim();
+  const category = String(data.get("category") || "").trim();
+  const unit = String(data.get("unit") || "").trim();
+  const quantity = num(data.get("quantity"));
+  const minimum = num(data.get("minimum"));
+  const errEl = document.getElementById("item-err");
+  const fail = (msg) => { errEl.textContent = msg; errEl.hidden = false; errEl.scrollIntoView({ block: "nearest" }); };
+  if (!name) return fail("Escreva o nome do item.");
+  if (!category) return fail("Informe a categoria.");
+  if (!unit) return fail("Informe a unidade de medida.");
+  if (!(quantity >= 0)) return fail("Digite a quantidade atual. Pode ser 0.");
+  if (!(minimum >= 0)) return fail("Digite a quantidade que dispara o alerta. Pode ser 0.");
+  errEl.hidden = true;
+  const payload = {
+    name: name.slice(0, 80), category: category.slice(0, 40), unit: unit.slice(0, 20),
+    quantity, minimum, note: String(data.get("note") || "").trim().slice(0, 200)
+  };
+  const btn = form.querySelector('button[type="submit"]');
+  btn.disabled = true;
+  try {
+    if (id) {
+      await updateDoc(doc(db, "items", id), { ...payload, updatedAt: serverTimestamp() });
+    } else {
+      await addDoc(collection(db, "items"), { ...payload, createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
+    }
+    toast("Item salvo.");
+    location.hash = "#estoque";
+  } catch (e) {
+    btn.disabled = false;
+    fail(errMsg(e));
+  }
+}
+
+async function saveGuide(form) {
+  const data = new FormData(form);
+  const id = form.dataset.id;
+  const name = String(data.get("name") || "").trim();
+  const category = String(data.get("category") || "");
+  const errEl = document.getElementById("guide-err");
+  const fail = (msg) => { errEl.textContent = msg; errEl.hidden = false; errEl.scrollIntoView({ block: "nearest" }); };
+  if (!name) return fail("Escreva o nome do guia.");
+  if (!CAT_BY_ID[category]) return fail("Escolha a categoria do guia.");
+  errEl.hidden = true;
+  const payload = {
+    name: name.slice(0, 80),
+    category,
+    kind: CAT_BY_ID[category].kind,
+    paramenta: String(data.get("paramenta") || "").trim().slice(0, 300),
+    bebida: String(data.get("bebida") || "").trim().slice(0, 100),
+    fumo: String(data.get("fumo") || "").trim().slice(0, 100)
+  };
+  const btn = form.querySelector('button[type="submit"]');
+  btn.disabled = true;
+  try {
+    if (id) {
+      await updateDoc(doc(db, "guides", id), { ...payload, updatedAt: serverTimestamp() });
+    } else {
+      await addDoc(collection(db, "guides"), {
+        ...payload,
+        ownerUid: state.user.uid,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp()
+      });
+    }
+    toast("Guia salvo.");
+    location.hash = "#guias";
+  } catch (e) {
+    btn.disabled = false;
+    fail(errMsg(e));
+  }
+}
+
+function recOf(el) {
+  const coll = el.dataset.coll === "eventItems" ? "eventItems" : "restock";
+  const list = coll === "eventItems" ? state.eventItems : state.restock;
+  return { coll, rec: list.find((x) => x.id === el.dataset.id) };
+}
+
+document.addEventListener("click", (ev) => {
+  const el = ev.target.closest("[data-action]");
+  if (!el) return;
+  // Fecha o teclado e confirma o que foi digitado antes de agir.
+  const act = document.activeElement;
+  if (act && act !== el && (act.tagName === "INPUT" || act.tagName === "SELECT")) act.blur();
+  const { action, uid } = el.dataset;
+  const me = state.user ? state.user.uid : "";
+  const person = userById(uid);
+  const who = person ? person.name : "esta pessoa";
+  switch (action) {
+    case "login": login(); break;
+    case "logout": signOut(auth); break;
+    case "reload": location.reload(); break;
+    case "approve": updateUser(uid, { status: "approved" }, who + " foi aprovado(a)."); break;
+    case "reject":
+      if (el.dataset.confirm && !confirm("Remover o acesso de " + who + "?")) break;
+      updateUser(uid, { status: "rejected" }, "Acesso de " + who + " removido.");
+      break;
+    case "reopen": updateUser(uid, { status: "pending" }, who + " voltou para a fila de aprovação."); break;
+    case "role": {
+      const role = el.dataset.role;
+      const msg = role === "admin" ? who + " agora é administrador(a)." : who + " voltou a ser membro.";
+      if (role === "admin" && !confirm("Tornar " + who + " administrador(a)? Essa pessoa poderá aprovar cadastros e editar dados da casa.")) break;
+      updateUser(uid, { role }, msg);
+      break;
+    }
+    case "link": {
+      const medium = el.dataset.medium;
+      const sel = document.getElementById("sel-" + medium);
+      if (!sel || !sel.value) { toast("Escolha uma pessoa na lista."); break; }
+      const cur = state.links[medium]?.cambones || [];
+      saveLinks(medium, [...new Set([...cur, sel.value])], "Cambone associado.");
+      break;
+    }
+    case "add-medium": {
+      const sel = document.getElementById("add-medium-sel");
+      if (!sel || !sel.value) { toast("Escolha uma pessoa na lista."); break; }
+      const nm = userById(sel.value)?.name || "A pessoa";
+      updateUser(sel.value, { medium: true }, nm + " entrou na lista de médiuns.");
+      break;
+    }
+    case "unlink": {
+      const { medium, cambone } = el.dataset;
+      const cur = state.links[medium]?.cambones || [];
+      const nm = userById(cambone)?.name || "esta pessoa";
+      if (!confirm("Remover " + nm + " como cambone? Ela deixa de ver os guias desse médium.")) break;
+      saveLinks(medium, cur.filter((x) => x !== cambone), "Cambone removido.");
+      break;
+    }
+    case "filter": state.filter = el.dataset.cat; render(); break;
+    case "finish-review":
+      setDoc(doc(db, "meta", "stock"), { lastReviewAt: serverTimestamp() })
+        .then(() => { toast("Revisão concluída."); location.hash = "#estoque"; })
+        .catch((e) => toast(errMsg(e)));
+      break;
+    case "delete-item": {
+      const it = state.items.find((x) => x.id === el.dataset.id);
+      if (!confirm("Excluir o item " + (it ? it.name : "") + "? Isso não pode ser desfeito.")) break;
+      deleteDoc(doc(db, "items", el.dataset.id))
+        .then(() => { toast("Item excluído."); location.hash = "#estoque"; })
+        .catch((e) => toast(errMsg(e)));
+      break;
+    }
+    case "open-pledge": state.openPledge = el.dataset.id; state.openReceive = null; render(); break;
+    case "open-receive": state.openReceive = el.dataset.id; state.openPledge = null; render(); break;
+    case "close-panels": state.openPledge = null; state.openReceive = null; render(); break;
+    case "step": {
+      const inp = document.getElementById("pledge-qty");
+      const v = num(inp.value);
+      inp.value = raw(Math.max(0, (Number.isFinite(v) ? v : 0) + Number(el.dataset.dir)));
+      break;
+    }
+    case "pledge-all": {
+      const { rec: r } = recOf(el);
+      if (r) document.getElementById("pledge-qty").value = raw(remaining(r) + Number((r.pledges || {})[me] || 0));
+      break;
+    }
+    case "confirm-pledge": {
+      const { coll, rec: r } = recOf(el);
+      if (!r) break;
+      const mine = Number((r.pledges || {})[me] || 0);
+      const q = num(document.getElementById("pledge-qty").value);
+      if (!(q > 0)) { toast("Digite uma quantidade maior que zero."); break; }
+      if (q > remaining(r) + mine + 1e-9) { toast("Só faltam " + fmt(remaining(r) + mine) + " " + r.unit + "."); break; }
+      updateDoc(doc(db, coll, r.id), { ["pledges." + me]: q })
+        .then(() => { state.openPledge = null; toast("Combinado: você leva " + fmt(q) + " " + r.unit + "."); render(); })
+        .catch((e) => toast(errMsg(e)));
+      break;
+    }
+    case "drop-pledge": {
+      const { coll, rec: r } = recOf(el);
+      if (!r || !confirm("Desistir de levar " + r.name + "?")) break;
+      updateDoc(doc(db, coll, r.id), { ["pledges." + me]: deleteField() })
+        .then(() => toast("Compromisso removido."))
+        .catch((e) => toast(errMsg(e)));
+      break;
+    }
+    case "confirm-receive": {
+      const { coll, rec: r } = recOf(el);
+      if (!r) break;
+      const q = num(document.getElementById("recv-qty").value);
+      if (!(q > 0)) { toast("Digite a quantidade que chegou."); break; }
+      if (coll === "eventItems") {
+        // Listas de gira não mexem no estoque.
+        updateDoc(doc(db, "eventItems", r.id), { status: "received", receivedQty: q, receivedAt: serverTimestamp() })
+          .then(() => { state.openReceive = null; toast("Recebimento registrado."); render(); })
+          .catch((e) => toast(errMsg(e)));
+        break;
+      }
+      const item = state.items.find((i) => i.id === r.itemId);
+      const batch = writeBatch(db);
+      batch.update(doc(db, "restock", r.id), { status: "received", receivedQty: q, receivedAt: serverTimestamp() });
+      if (item) batch.update(doc(db, "items", item.id), { quantity: increment(q), updatedAt: serverTimestamp() });
+      batch.commit()
+        .then(() => { state.openReceive = null; toast(item ? "Recebido. Estoque atualizado." : "Recebimento registrado."); render(); })
+        .catch((e) => toast(errMsg(e)));
+      break;
+    }
+    case "toggle-list": {
+      const e = state.events.find((x) => x.id === el.dataset.id);
+      if (!e) break;
+      updateDoc(doc(db, "events", e.id), { listOpen: !e.listOpen })
+        .then(() => toast(e.listOpen ? "Lista fechada para os membros." : "Lista aberta para os membros."))
+        .catch((er) => toast(errMsg(er)));
+      break;
+    }
+    case "add-event-item": {
+      const id = el.dataset.id;
+      const name = String(document.getElementById("ei-name-" + id).value || "").trim();
+      const q = num(document.getElementById("ei-qty-" + id).value);
+      const unit = String(document.getElementById("ei-unit-" + id).value || "").trim();
+      if (!name) { toast("Escreva o nome do pedido."); break; }
+      if (!(q > 0)) { toast("Digite a quantidade."); break; }
+      if (!unit) { toast("Informe a unidade, por exemplo un, kg ou m."); break; }
+      addDoc(collection(db, "eventItems"), {
+        eventId: id, name: name.slice(0, 80), desired: q, unit: unit.slice(0, 20),
+        pledges: {}, status: "open", createdAt: serverTimestamp()
+      }).then(() => toast(name + " entrou na lista.")).catch((er) => toast(errMsg(er)));
+      break;
+    }
+    case "remove-event-item": {
+      const it = state.eventItems.find((x) => x.id === el.dataset.id);
+      if (!it || !confirm("Tirar " + it.name + " da lista? Os compromissos assumidos serão apagados.")) break;
+      deleteDoc(doc(db, "eventItems", it.id)).then(() => toast("Pedido removido.")).catch((er) => toast(errMsg(er)));
+      break;
+    }
+    case "delete-event": {
+      const e = state.events.find((x) => x.id === el.dataset.id);
+      if (!e || !confirm("Excluir a gira " + e.name + "? A lista de pedidos dela também será apagada.")) break;
+      const batch = writeBatch(db);
+      state.eventItems.filter((i) => i.eventId === e.id).forEach((i) => batch.delete(doc(db, "eventItems", i.id)));
+      batch.delete(doc(db, "events", e.id));
+      batch.commit()
+        .then(() => { toast("Gira excluída."); location.hash = "#giras"; })
+        .catch((er) => toast(errMsg(er)));
+      break;
+    }
+    case "remove-restock": {
+      const r = state.restock.find((x) => x.id === el.dataset.id);
+      if (!r || !confirm("Tirar " + r.name + " da lista de reposição? Os compromissos assumidos serão apagados.")) break;
+      deleteDoc(doc(db, "restock", r.id)).then(() => toast("Item removido da lista.")).catch((e) => toast(errMsg(e)));
+      break;
+    }
+    case "add-restock": {
+      const it = state.items.find((x) => x.id === el.dataset.id);
+      if (!it) break;
+      const q = num(document.getElementById("add-qty-" + it.id).value);
+      if (!(q > 0)) { toast("Digite quanto quer repor."); break; }
+      addDoc(collection(db, "restock"), {
+        itemId: it.id, name: it.name, category: it.category, unit: it.unit,
+        desired: q, status: "open", pledges: {}, createdAt: serverTimestamp()
+      }).then(() => toast(it.name + " entrou na lista.")).catch((e) => toast(errMsg(e)));
+      break;
+    }
+    case "release-schedule": {
+      const drafts = state.cleanings.filter((c) => !isReleased(c));
+      if (!drafts.length) break;
+      if (!confirm("Liberar " + drafts.length + (drafts.length === 1 ? " data" : " datas") + "? Todos os membros passam a ver a escala e precisam escolher uma data.")) break;
+      const n = latestBatch() + 1;
+      const batch = writeBatch(db);
+      drafts.forEach((c) => batch.update(doc(db, "cleanings", c.id), { batch: n }));
+      batch.commit().then(() => toast("Escala liberada.")).catch((e) => toast(errMsg(e)));
+      break;
+    }
+    case "join-date": {
+      const c = cleaningById(el.dataset.id);
+      if (!c) break;
+      if (myCurrentDate()) { toast("Você já escolheu uma data."); break; }
+      if (isFull(c)) { toast("Essa data já lotou."); break; }
+      updateDoc(doc(db, "cleanings", c.id), { ["attendees." + me]: true })
+        .then(() => toast("Combinado: " + shortDay(c.date) + "."))
+        .catch(() => toast("Não foi possível entrar nessa data. Ela pode ter lotado."));
+      break;
+    }
+    case "open-swap": state.swapPanel = el.dataset.type; render(); break;
+    case "close-swap": state.swapPanel = null; render(); break;
+    case "send-impediment": {
+      const mine = myCurrentDate();
+      const reason = String(document.getElementById("swap-reason").value || "").trim();
+      if (!mine) break;
+      if (!reason) { toast("Conte o motivo para o administrador."); break; }
+      addDoc(collection(db, "swaps"), {
+        type: "impediment", fromUid: me, cleaningId: mine.id, targetUid: "", targetCleaningId: "",
+        reason: reason.slice(0, 200), status: "pending_admin", createdAt: serverTimestamp()
+      }).then(() => { state.swapPanel = null; toast("Pedido enviado ao administrador."); render(); })
+        .catch((e) => toast(errMsg(e)));
+      break;
+    }
+    case "send-swap": {
+      const mine = myCurrentDate();
+      const v = String(document.getElementById("swap-colleague").value || "");
+      if (!mine) break;
+      if (!v) { toast("Escolha o colega."); break; }
+      const [targetUid, targetCleaningId] = v.split("|");
+      addDoc(collection(db, "swaps"), {
+        type: "swap", fromUid: me, cleaningId: mine.id, targetUid, targetCleaningId,
+        reason: "", status: "pending_colleague", createdAt: serverTimestamp()
+      }).then(() => { state.swapPanel = null; toast("Pedido enviado para " + shortName(userById(targetUid)) + "."); render(); })
+        .catch((e) => toast(errMsg(e)));
+      break;
+    }
+    case "accept-swap":
+      updateDoc(doc(db, "swaps", el.dataset.id), { status: "pending_admin" })
+        .then(() => toast("Você aceitou. Agora falta o administrador aprovar."))
+        .catch((e) => toast(errMsg(e)));
+      break;
+    case "decline-swap":
+      updateDoc(doc(db, "swaps", el.dataset.id), { status: "declined" })
+        .then(() => toast("Pedido recusado."))
+        .catch((e) => toast(errMsg(e)));
+      break;
+    case "cancel-swap":
+      if (!confirm("Cancelar este pedido?")) break;
+      updateDoc(doc(db, "swaps", el.dataset.id), { status: "cancelled" })
+        .then(() => toast("Pedido cancelado."))
+        .catch((e) => toast(errMsg(e)));
+      break;
+    case "reject-swap":
+      updateDoc(doc(db, "swaps", el.dataset.id), { status: "rejected", decidedAt: serverTimestamp() })
+        .then(() => toast("Pedido recusado."))
+        .catch((e) => toast(errMsg(e)));
+      break;
+    case "approve-swap": {
+      const w = state.swaps.find((x) => x.id === el.dataset.id);
+      if (!w) break;
+      const cx = cleaningById(w.cleaningId);
+      const A = w.fromUid;
+      const ref = doc(db, "swaps", w.id);
+      const batch = writeBatch(db);
+      // Tira "out" do lugar que ocupa na data e coloca "inn" no mesmo lugar.
+      const takePlace = (c, out, inn) => {
+        const patch = { ["attendance." + out]: deleteField() };
+        if (c.focalUid === out) patch.focalUid = inn;
+        if ((c.attendees || {})[out]) {
+          patch["attendees." + out] = deleteField();
+          patch["attendees." + inn] = true;
+        }
+        return patch;
+      };
+      if (w.type === "impediment") {
+        if (!cx || !(cx.attendees || {})[A]) { toast("A situação mudou: " + nameOf(A) + " não está mais nessa data."); break; }
+        if (cx.focalUid === A) { toast("Esta pessoa é a focal da data. Troque o focal na data antes."); break; }
+        batch.update(doc(db, "cleanings", cx.id), { ["attendees." + A]: deleteField(), ["attendance." + A]: deleteField() });
+      } else {
+        const cy = cleaningById(w.targetCleaningId);
+        const B = w.targetUid;
+        if (!cx || !cy || !inDate(cx, A) || !inDate(cy, B)) { toast("A situação mudou: confira as datas antes de aprovar."); break; }
+        batch.update(doc(db, "cleanings", cx.id), takePlace(cx, A, B));
+        batch.update(doc(db, "cleanings", cy.id), takePlace(cy, B, A));
+      }
+      batch.update(ref, { status: "approved", decidedAt: serverTimestamp() });
+      batch.commit()
+        .then(() => toast(w.type === "impediment" ? "Vaga liberada." : "Troca aprovada."))
+        .catch((e) => toast(errMsg(e)));
+      break;
+    }
+    case "presence": {
+      const c = cleaningById(el.dataset.id);
+      if (!c) break;
+      const cur = (c.attendance || {})[uid];
+      const val = el.dataset.val;
+      updateDoc(doc(db, "cleanings", c.id), { ["attendance." + uid]: cur === val ? deleteField() : val })
+        .catch((e) => toast(errMsg(e)));
+      break;
+    }
+    case "add-attendee": {
+      const c = cleaningById(el.dataset.id);
+      const sel = document.getElementById("add-att-" + el.dataset.id);
+      if (!c || !sel || !sel.value) { toast("Escolha uma pessoa na lista."); break; }
+      if (isFull(c)) { toast("Essa data já lotou."); break; }
+      updateDoc(doc(db, "cleanings", c.id), { ["attendees." + sel.value]: true })
+        .then(() => toast(nameOf(sel.value) + " entrou na data."))
+        .catch((e) => toast(errMsg(e)));
+      break;
+    }
+    case "remove-attendee": {
+      const c = cleaningById(el.dataset.id);
+      if (!c || !confirm("Tirar " + nameOf(uid) + " desta data?")) break;
+      updateDoc(doc(db, "cleanings", c.id), { ["attendees." + uid]: deleteField(), ["attendance." + uid]: deleteField() })
+        .then(() => toast(nameOf(uid) + " saiu da data."))
+        .catch((e) => toast(errMsg(e)));
+      break;
+    }
+    case "delete-cleaning": {
+      const c = cleaningById(el.dataset.id);
+      if (!c || !confirm("Excluir a data " + shortDay(c.date) + "? As presenças marcadas nela também somem.")) break;
+      deleteDoc(doc(db, "cleanings", c.id))
+        .then(() => { toast("Data excluída."); location.hash = "#limpeza"; })
+        .catch((e) => toast(errMsg(e)));
+      break;
+    }
+    case "pick-medium": state.mmSel = el.dataset.uid; render(); break;
+    case "pick-curimba":
+      state.curSel = el.dataset.cat; lsSet("curSel", state.curSel); render();
+      break;
+    case "goto-points": state.ptCat = el.dataset.cat; state.ptQuery = ""; location.hash = "#pontos"; break;
+    case "pt-cat": state.ptCat = el.dataset.cat; render(); break;
+    case "font":
+      state.ptFont = Math.max(14, Math.min(40, state.ptFont + 2 * Number(el.dataset.dir)));
+      lsSet("ptFont", String(state.ptFont));
+      render();
+      break;
+    case "delete-point": {
+      const p = state.points.find((x) => x.id === el.dataset.id);
+      if (!p || !confirm("Excluir o ponto " + p.title + "? Isso não pode ser desfeito.")) break;
+      deleteDoc(doc(db, "points", p.id))
+        .then(() => { toast("Ponto excluído."); location.hash = "#pontos"; })
+        .catch((e) => toast(errMsg(e)));
+      break;
+    }
+    case "pick-cat": {
+      const form = el.closest("form");
+      form.querySelector('input[name="category"]').value = el.dataset.cat;
+      form.querySelectorAll(".cat").forEach((b) => b.setAttribute("aria-pressed", String(b === el)));
+      break;
+    }
+    case "delete-guide": {
+      const id = el.dataset.id;
+      const g = state.guides.find((x) => x.id === id);
+      if (!confirm("Excluir o guia " + (g ? g.name : "") + "? Isso não pode ser desfeito.")) break;
+      deleteDoc(doc(db, "guides", id))
+        .then(() => { toast("Guia excluído."); location.hash = "#guias"; })
+        .catch((e) => toast(errMsg(e)));
+      break;
+    }
+  }
+});
+
+document.addEventListener("submit", (ev) => {
+  const form = ev.target.closest("[data-form]");
+  if (!form) return;
+  ev.preventDefault();
+  if (form.dataset.form === "phone") savePhone(form);
+  if (form.dataset.form === "guide") saveGuide(form);
+  if (form.dataset.form === "item") saveItem(form);
+  if (form.dataset.form === "cleaning") saveCleaning(form);
+  if (form.dataset.form === "event") saveEvent(form);
+  if (form.dataset.form === "point") savePoint(form);
+  if (form.dataset.form === "import") importPoints(form);
+  if (form.dataset.form === "alias") saveAlias(form);
+});
+
+document.addEventListener("input", (ev) => {
+  const el = ev.target;
+  if (el.id === "pt-q") {
+    state.ptQuery = el.value;
+    const box = document.getElementById("pt-list");
+    if (box) box.innerHTML = ptListHtml();
+  } else if (el.name === "bulk") {
+    const box = document.getElementById("import-count");
+    const cat = document.getElementById("imp-cat");
+    if (box) box.innerHTML = importSummaryHtml(el.value, cat ? cat.value : "");
+  }
+});
+
+document.addEventListener("change", (ev) => {
+  const el = ev.target;
+  if (el.dataset && el.dataset.qty) {
+    const it = state.items.find((i) => i.id === el.dataset.qty);
+    const n = num(el.value);
+    if (!(n >= 0)) { toast("Digite um número válido."); if (it) el.value = raw(it.quantity); return; }
+    if (it && n === Number(it.quantity)) return;
+    updateDoc(doc(db, "items", el.dataset.qty), { quantity: n, updatedAt: serverTimestamp() })
+      .then(() => toast("Quantidade salva."))
+      .catch((e) => toast(errMsg(e)));
+    return;
+  }
+  if (el.classList && el.classList.contains("cur-toggle")) {
+    const nm = userById(el.dataset.uid)?.name || "A pessoa";
+    updateUser(el.dataset.uid, { curimba: el.checked },
+      el.checked ? nm + " agora é curimba." : nm + " deixou de ser curimba.");
+    return;
+  }
+  if (el.classList && el.classList.contains("alias")) {
+    updateUser(el.dataset.uid, { alias: el.value.trim().slice(0, 60) }, "Nome salvo.");
+    return;
+  }
+  if (el.classList && el.classList.contains("med-toggle")) {
+    const nm = userById(el.dataset.uid)?.name || "A pessoa";
+    updateUser(el.dataset.uid, { medium: el.checked },
+      el.checked ? nm + " agora é médium." : nm + " saiu da lista de médiuns.");
+    return;
+  }
+  if (!el.classList || !el.classList.contains("hier")) return;
+  const value = el.value.trim().slice(0, 60);
+  updateUser(el.dataset.uid, { hierarchy: value }, "Hierarquia salva.");
+});
+
+/* ------------------------------------------------------------------ */
+/* PWA                                                                 */
+/* ------------------------------------------------------------------ */
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("sw.js").catch(() => {});
+  });
+}
+</script>
+</body>
+</html>
