@@ -147,6 +147,24 @@ details.more[open]{padding-bottom:8px}
 .person{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:6px 0;border-top:1px solid var(--line)}
 .person .nm{flex:1;min-width:120px;font-size:15px;font-weight:700}
 textarea.input{min-height:70px;padding:10px 14px;resize:vertical}
+.avisos{border:1.5px solid var(--line);border-radius:16px;overflow:hidden;background:#fff}
+.aviso{display:flex;align-items:center;gap:10px;min-height:52px;padding:8px 14px;border-bottom:1px solid var(--line);text-decoration:none;color:var(--ink);font-size:14px;font-weight:700;line-height:1.3}
+.aviso:last-child{border-bottom:0}
+.aviso .dot{width:10px;height:10px;border-radius:50%;flex:none}
+.aviso .go{color:var(--muted);font-size:18px;flex:none}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.tile{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:98px;padding:10px 6px;border:1.5px solid var(--line);border-radius:16px;background:#fff;text-decoration:none;color:var(--ink);font-size:13px;font-weight:800;text-align:center;line-height:1.2}
+.tile .ti{width:46px;height:46px;border-radius:50%;background:#FDECEC;color:var(--red);display:flex;align-items:center;justify-content:center}
+.tile .bd{position:absolute;top:6px;right:8px;min-width:22px;height:22px;border-radius:999px;background:var(--red);color:#fff;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0 6px}
+.cbar{display:flex;gap:8px;padding:10px 20px;overflow-x:auto;border-bottom:1px solid var(--line);flex:none;background:#fff}
+.cchip{display:flex;align-items:center;gap:8px;min-height:50px;flex:none;border:1.5px solid #D9D3CB;border-radius:999px;background:#fff;color:var(--ink-2);font-size:15px;font-weight:700;padding:0 14px 0 6px}
+.cchip[aria-pressed="true"]{border:2.5px solid var(--red);background:#FFF5F5;color:var(--ink);font-weight:800;padding:0 13px 0 5px}
+.cchip .n{font-size:12px;font-weight:800;color:var(--muted)}
+.bigcard{border:1.5px solid var(--line);border-left-width:8px;border-radius:14px;padding:14px 16px;background:#fff}
+.big-guide{margin:0;font-size:26px;font-weight:800;line-height:1.2;overflow-wrap:anywhere}
+.big-medium{margin:4px 0 0;font-size:18px;font-weight:700;color:var(--ink-2)}
+.prow{display:flex;align-items:center;gap:10px;min-height:56px;padding:8px 0;border-bottom:1px solid var(--line);text-decoration:none;color:var(--ink)}
+.lyrics{white-space:pre-wrap;line-height:1.55;font-weight:600;overflow-wrap:anywhere}
 .linkrow{display:flex;gap:8px;align-items:center}
 .linkrow select{flex:1;min-width:0}
 .sticky-actions{display:flex;gap:10px;padding:12px 20px calc(14px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);background:#fff;flex:none}
@@ -255,6 +273,14 @@ const state = {
   links: {},            // mediumUid -> { cambones: [uid] }
   guides: [],           // guias que a pessoa pode ver
   guidesLoaded: false,
+  points: [],           // letras de pontos
+  pointsStarted: false,
+  pointsLoaded: false,
+  mmSel: null,          // médium escolhido na tela "Meu médium"
+  curSel: "",           // linhagem escolhida na tela da curimba
+  ptCat: "all",         // filtro de linhagem dos pontos
+  ptQuery: "",          // busca nos pontos
+  ptFont: 20,           // tamanho da letra na leitura de pontos
   events: [],           // giras e festas
   eventItems: [],       // pedidos das listas de cada gira
   cleanings: [],        // datas da escala de limpeza
@@ -319,6 +345,12 @@ function route() {
   if (name === "giras") return { view: "giras" };
   if (name === "gira") return { view: "gira", id: arg || null };
   if (name === "mais") return { view: "mais" };
+  if (name === "meumedium") return { view: "meumedium" };
+  if (name === "curimba") return { view: "curimba" };
+  if (name === "pontos") return { view: "pontos" };
+  if (name === "ponto") return { view: "ponto", id: arg || null };
+  if (name === "editar-ponto") return { view: "pontoform", id: arg || null };
+  if (name === "importar") return { view: "importar" };
   if (name === "data") return { view: "data", id: arg || null };
   if (name === "presenca") return { view: "presenca" };
   if (name === "guia") return { view: "guia", id: arg || null };
@@ -328,6 +360,17 @@ function route() {
 const isApproved = () => state.profile?.status === "approved";
 const isAdmin = () => isApproved() && ["admin", "owner"].includes(state.profile.role);
 const isOwner = () => isApproved() && state.profile.role === "owner";
+const isCurimba = () => isApproved() && state.profile.curimba === true;
+const lsGet = (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* sem armazenamento local */ } };
+state.curSel = lsGet("curSel", "");
+state.ptFont = Number(lsGet("ptFont", "20")) || 20;
+// Nome mostrado no app: o "nome no terreiro", se existir, senão o do Google.
+const withDisplayName = (id, d) => {
+  const alias = (d.alias || "").trim();
+  return { uid: id, ...d, googleName: d.name, name: alias || d.name, short: alias || firstName(d.name) };
+};
+const shortName = (u) => (u && u.short) || "Alguém";
 
 function errMsg(e) {
   const code = e?.code || "";
@@ -346,6 +389,10 @@ const ICON = {
   cart: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.5 12h11l2-8H6"/></svg>',
   clean: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M9 15l2 2 4-4"/></svg>',
   more: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="19" cy="12" r="1.6" fill="currentColor"/></svg>',
+  guide: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="8" r="3.5"/><path d="M3 20c0-3.5 3-6 7-6 1.4 0 2.7.3 3.8.9"/><path d="M18 14l1.2 2.4 2.6.4-1.9 1.8.5 2.6-2.4-1.3-2.4 1.3.5-2.6-1.9-1.8 2.6-.4z"/></svg>',
+  heart: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-4.5-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.5-9 9-9 9z"/></svg>',
+  drum: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="7" rx="8" ry="3"/><path d="M4 7v9c0 1.7 3.6 3 8 3s8-1.3 8-3V7"/><path d="M8 10v8M16 10v8M12 10.5v8.5"/></svg>',
+  note: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>',
   star: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2z"/></svg>',
   plus: '<svg class="ic" style="width:18px;height:18px;stroke-width:2.6" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
   pencil: '<svg class="ic" style="width:20px;height:20px" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>',
@@ -371,7 +418,7 @@ function header(title, actionHtml, sub) {
 
 function nav(view) {
   // Telas de Guias e Pessoas ficam dentro de "Mais".
-  const group = { guias: "mais", pessoas: "mais", cambones: "mais" };
+  const group = { guias: "mais", pessoas: "mais", cambones: "mais", meumedium: "mais", curimba: "mais", pontos: "mais", ponto: "mais", pontoform: "mais", importar: "mais" };
   const here = group[view] || view;
   const cur = (v) => (v === here ? ' aria-current="page"' : "");
   return `<nav class="nav" aria-label="Navegação principal">
@@ -431,7 +478,7 @@ function errorScreen() {
 }
 
 function phoneScreen() {
-  const name = firstName(state.profile?.name || state.user?.displayName);
+  const name = state.profile?.short || firstName(state.user?.displayName);
   return `<div class="screen"><div class="center">
     <h2>Olá${name ? ", " + esc(name) : ""}! Falta só o telefone</h2>
     <p class="text">Ele fica visível apenas para os administradores.</p>
@@ -465,104 +512,6 @@ function rejectedScreen() {
 }
 
 /* ---- Início ------------------------------------------------------- */
-function homeView() {
-  const pending = isAdmin() ? state.users.filter((u) => u.status === "pending") : [];
-  const name = firstName(state.profile.name);
-  const myCambonaCount = Object.values(state.links).filter((l) => (l.cambones || []).includes(state.user.uid)).length;
-  const inList = new Set(openRestock().map((r) => r.itemId));
-  const alertCount = isAdmin() ? state.items.filter((i) => isAlert(i) && !inList.has(i.id)).length : 0;
-  const toTake = openRestock().filter((r) => remaining(r) > 0).length;
-  const pendingCard = pending.length
-    ? `<div class="card blue">
-        <div class="row"><div class="label blue grow">PARA VOCÊ APROVAR</div><span class="chip count">${pending.length}</span></div>
-        <p class="text">${pending.length === 1 ? "1 cadastro aguardando aprovação" : pending.length + " cadastros aguardando aprovação"}</p>
-        <a class="btn outline small" href="#pessoas">Ver cadastros</a>
-      </div>`
-    : "";
-  const alertCard = alertCount
-    ? `<div class="card amber">
-        <div class="row"><div class="label amber grow">ALERTA DE REPOSIÇÃO</div><span class="chip count" style="background:var(--amber)">${alertCount}</span></div>
-        <p class="text">${alertCount === 1 ? "1 item abaixo do mínimo, fora da lista" : alertCount + " itens abaixo do mínimo, fora da lista"}</p>
-        <a class="btn outline small" href="#reposicao">Montar lista de reposição</a>
-      </div>`
-    : "";
-  const takeCard = toTake
-    ? `<div class="card yellow">
-        <div class="label" style="color:var(--yellow-text)">REPOSIÇÃO EM ABERTO</div>
-        <p class="text">${toTake === 1 ? "1 item espera alguém assumir" : toTake + " itens esperam alguém assumir"}</p>
-        <a class="btn outline small" href="#reposicao">Ver o que falta</a>
-      </div>`
-    : "";
-  const latestB = latestBatch();
-  const mineDate = myCurrentDate();
-  const cleanCard = latestB && !mineDate
-    ? `<div class="card amber">
-        <div class="label amber">ESCOLHA SUA DATA DE LIMPEZA</div>
-        <p class="text">Cada pessoa precisa escolher uma data da escala.</p>
-        <a class="btn primary small" href="#limpeza">Escolher data</a>
-      </div>`
-    : mineDate
-      ? `<div class="card soft">
-          <div class="label">SUA LIMPEZA</div>
-          <p class="title">${esc(dayLabel(mineDate))}</p>
-          <p class="sub" style="color:var(--ink-2)">${mineDate.focalUid === state.user.uid ? "Você é a pessoa focal. " : ""}Tarefa principal: ${esc(mineDate.task || "—")}</p>
-          <a class="btn outline small" href="#limpeza">Ver escala</a>
-        </div>`
-      : "";
-  const toAnswer = state.swaps.filter((w) => w.targetUid === state.user.uid && w.status === "pending_colleague").length;
-  const toDecide = isAdmin() ? state.swaps.filter((w) => w.status === "pending_admin" && (w.fromUid !== state.user.uid || isOwner())).length : 0;
-  const swapCard = toAnswer || toDecide
-    ? `<div class="card blue">
-        <div class="label blue">PEDIDOS DE TROCA</div>
-        <p class="text">${toAnswer ? (toAnswer === 1 ? "1 pedido espera a sua resposta. " : toAnswer + " pedidos esperam a sua resposta. ") : ""}${toDecide ? (toDecide === 1 ? "1 pedido espera a sua decisão." : toDecide + " pedidos esperam a sua decisão.") : ""}</p>
-        <a class="btn outline small" href="#limpeza">Ver pedidos</a>
-      </div>`
-    : "";
-  const nextEvent = state.events.filter((e) => e.date >= todayStr()).sort(dateSort)[0];
-  const eventOpenItems = nextEvent && nextEvent.listOpen
-    ? state.eventItems.filter((i) => i.eventId === nextEvent.id && i.status === "open" && remaining(i) > 0).length
-    : 0;
-  const eventCardHome = nextEvent
-    ? `<div class="card yellow">
-        <div class="label" style="color:var(--yellow-text)">PRÓXIMA GIRA</div>
-        <p class="title">${esc(nextEvent.name)}</p>
-        <p class="sub" style="color:var(--ink-2)">${esc(dayLabel(nextEvent))}</p>
-        ${nextEvent.listOpen ? `<p class="text">${eventOpenItems ? (eventOpenItems === 1 ? "1 pedido espera alguém assumir." : eventOpenItems + " pedidos esperam alguém assumir.") : "Lista de pedidos aberta."}</p>` : ""}
-        <a class="btn outline small" href="#giras">Ver gira</a>
-      </div>`
-    : "";
-  const camboneCard = myCambonaCount
-    ? `<div class="card yellow">
-        <div class="label" style="color:var(--yellow-text)">VOCÊ É CAMBONE</div>
-        <p class="text">${myCambonaCount === 1 ? "De 1 médium. Veja os guias dele." : "De " + myCambonaCount + " médiuns. Veja os guias deles."}</p>
-        <a class="btn outline small" href="#guias">Ver guias</a>
-      </div>`
-    : "";
-  return `<div class="screen">
-    ${header("Olá, " + name)}
-    <main class="main">
-      ${pendingCard}
-      ${alertCard}
-      ${swapCard}
-      ${eventCardHome}
-      ${cleanCard}
-      ${takeCard}
-      ${camboneCard}
-      <div class="card soft">
-        <div class="label">JÁ FUNCIONA</div>
-        <div class="soon"><span class="dot ok"></span>Login com Google e aprovação de cadastros</div>
-        <div class="soon"><span class="dot ok"></span>Pessoas, hierarquia e administradores</div>
-        <div class="soon"><span class="dot ok"></span>Guias dos médiuns e cambones</div>
-        <div class="soon"><span class="dot ok"></span>Estoque e lista de reposição</div>
-        <div class="soon"><span class="dot ok"></span>Escala de limpeza, presença e trocas</div>
-        <div class="soon"><span class="dot ok"></span>Giras e listas de pedidos</div>
-      </div>
-      <button class="btn ghost" data-action="logout">Sair da conta</button>
-    </main>
-    ${nav("inicio")}
-  </div>`;
-}
-
 /* ---- Pessoas ------------------------------------------------------ */
 function pendingCardHtml(u) {
   const c = state.contacts[u.uid] || {};
@@ -597,12 +546,18 @@ function memberRowAdmin(u) {
       ${roleChip(u.role)}
     </div>
     <div class="field">
+      <label for="a-${esc(u.uid)}">Nome no terreiro</label>
+      <input class="input sm alias" data-keep id="a-${esc(u.uid)}" data-uid="${esc(u.uid)}" value="${esc(u.alias || "")}"
+        placeholder="${esc(u.googleName || u.name)}" maxlength="60" autocomplete="off"${canEditHier ? "" : " disabled"}>
+    </div>
+    <div class="field">
       <label for="h-${esc(u.uid)}">Hierarquia na casa</label>
       <input class="input sm hier" id="h-${esc(u.uid)}" data-uid="${esc(u.uid)}" list="hier-list"
         value="${esc(u.hierarchy || "")}" placeholder="${canEditHier ? "Ex.: PP, MP, Baba" : ""}"
         maxlength="60" autocomplete="off"${canEditHier ? "" : " disabled"}>
     </div>
     <label class="check"><input type="checkbox" class="med-toggle" data-uid="${esc(u.uid)}"${u.medium ? " checked" : ""}${canEditHier ? "" : " disabled"}>É médium (recebe guias e cambones)</label>
+    <label class="check"><input type="checkbox" class="cur-toggle" data-uid="${esc(u.uid)}"${u.curimba ? " checked" : ""}${canEditHier ? "" : " disabled"}>É curimba (vê os guias de todos na gira)</label>
     ${canRole || canRemove ? `<div class="btns">
       ${canRole ? `<button class="btn outline small grow" data-action="role" data-uid="${esc(u.uid)}" data-role="${u.role === "admin" ? "member" : "admin"}">${u.role === "admin" ? "Voltar a membro" : "Tornar administrador"}</button>` : ""}
       ${canRemove ? `<button class="btn link" data-action="reject" data-uid="${esc(u.uid)}" data-confirm="1">Remover acesso</button>` : ""}
@@ -731,31 +686,6 @@ function guideCard(g, editable) {
       <dt>Bebida</dt>${val(g.bebida)}
       <dt>Fumo</dt>${val(g.fumo)}
     </dl>
-  </div>`;
-}
-
-function guidesView() {
-  const me = state.user.uid;
-  const sortG = (a, b) => String(a.name).localeCompare(String(b.name), "pt-BR", { sensitivity: "base" });
-  const mine = state.guides.filter((g) => g.ownerUid === me).sort(sortG);
-  const others = state.guides.filter((g) => g.ownerUid !== me);
-  const owners = [...new Set(others.map((g) => g.ownerUid))]
-    .map((uid) => ({ uid, user: userById(uid) }))
-    .sort((a, b) => byName(a.user || { name: "" }, b.user || { name: "" }));
-  let body = `<div class="label">MEUS GUIAS (${mine.length})</div>`;
-  body += mine.length
-    ? mine.map((g) => guideCard(g, true)).join("")
-    : `<div class="card soft"><p class="text">Você ainda não cadastrou nenhum guia. Toque em Novo guia para começar.</p></div>`;
-  owners.forEach(({ uid, user }) => {
-    const isCambone = (state.links[uid]?.cambones || []).includes(me);
-    const list = others.filter((g) => g.ownerUid === uid).sort(sortG);
-    body += `<div class="label" style="margin-top:8px">GUIAS DE ${esc((user?.name || "Médium").toUpperCase())}${isCambone ? " · VOCÊ É CAMBONE" : ""}</div>`;
-    body += list.map((g) => guideCard(g, false)).join("");
-  });
-  return `<div class="screen">
-    ${header("Guias", `<a class="btn gold small" href="#guia">${ICON.plus}Novo guia</a>`)}
-    <main class="main">${body}</main>
-    ${nav("guias")}
   </div>`;
 }
 
@@ -983,7 +913,7 @@ function restockCard(r) {
   const pct = Math.min(100, Math.round((total / Number(r.desired)) * 100));
   const mine = r.pledges ? r.pledges[me] : undefined;
   const who = Object.entries(r.pledges || {})
-    .map(([uid, q]) => `${esc(firstName(userById(uid)?.name || "Alguém"))} ${fmt(q)} ${esc(r.unit)}`);
+    .map(([uid, q]) => `${esc(shortName(userById(uid)))} ${fmt(q)} ${esc(r.unit)}`);
   let memberControls;
   if (state.openPledge === r.id) {
     memberControls = pledgePanel(r, mine);
@@ -1079,7 +1009,7 @@ function restockView() {
   if (received.length) {
     body += `<div class="label" style="margin-top:6px">RECEBIDOS RECENTEMENTE</div>`;
     body += received.map((r) => {
-      const who = Object.entries(r.pledges || {}).map(([uid, q]) => `${esc(firstName(userById(uid)?.name || "Alguém"))} ${fmt(q)}`).join(" · ");
+      const who = Object.entries(r.pledges || {}).map(([uid, q]) => `${esc(shortName(userById(uid)))} ${fmt(q)}`).join(" · ");
       return `<div class="card soft"><p class="name">${esc(r.name)}</p>
         <p class="sub">Chegou ${fmt(r.receivedQty ?? r.desired)} ${esc(r.unit)}${fmtDate(r.receivedAt) ? " em " + fmtDate(r.receivedAt) : ""}${who ? " · " + who : ""}</p></div>`;
     }).join("");
@@ -1165,7 +1095,7 @@ function swapCardsHtml() {
   });
   // Meus pedidos em andamento
   state.swaps.filter((w) => w.fromUid === me && (w.status === "pending_colleague" || w.status === "pending_admin")).forEach((w) => {
-    const st = w.status === "pending_colleague" ? "Aguardando " + esc(firstName(nameOf(w.targetUid))) : "Aguardando um administrador";
+    const st = w.status === "pending_colleague" ? "Aguardando " + esc(shortName(userById(w.targetUid))) : "Aguardando um administrador";
     html += `<div class="card yellow">
       <div class="label" style="color:var(--yellow-text)">SEU PEDIDO</div>
       <p class="text">${swapText(w)}.</p>
@@ -1323,7 +1253,7 @@ function limpezaView() {
     const pending = mustChoose();
     if (latest && pending.length) {
       body += `<div class="card amber"><div class="label amber">AINDA NÃO ESCOLHERAM (${pending.length})</div>
-        <p class="text">${pending.map((u) => esc(firstName(u.name))).join(", ")}</p></div>`;
+        <p class="text">${pending.map((u) => esc(shortName(u))).join(", ")}</p></div>`;
     }
   }
 
@@ -1435,7 +1365,7 @@ function eventItemCard(it) {
   const pct = Math.min(100, Math.round((total / Number(it.desired)) * 100));
   const mine = (it.pledges || {})[me];
   const who = Object.entries(it.pledges || {})
-    .map(([uid, q]) => `${esc(firstName(nameOf(uid)))} ${fmt(q)} ${esc(it.unit)}`);
+    .map(([uid, q]) => `${esc(shortName(userById(uid)))} ${fmt(q)} ${esc(it.unit)}`);
   let controls = "";
   if (it.status === "received") {
     controls = `<span class="chip" style="background:var(--green);color:#fff;align-self:flex-start">Recebido${it.receivedQty != null ? ": " + fmt(it.receivedQty) + " " + esc(it.unit) : ""}</span>`;
@@ -1567,16 +1497,378 @@ function eventFormView(id) {
   </div>`;
 }
 
+/* ---- Início, áreas e avisos --------------------------------------- */
+const sortG = (a, b) => String(a.name).localeCompare(String(b.name), "pt-BR", { sensitivity: "base" });
+
+function homeData() {
+  const me = state.user.uid;
+  const admin = isAdmin();
+  const today = todayStr();
+  const inList = new Set(openRestock().map((r) => r.itemId));
+  const upcomingEvents = state.events.filter((e) => e.date >= today).sort(dateSort);
+  const openEventIds = new Set(upcomingEvents.filter((e) => e.listOpen).map((e) => e.id));
+  return {
+    me, admin,
+    takeCount: openRestock().filter((r) => remaining(r) > 0).length,
+    alertCount: admin ? state.items.filter((i) => isAlert(i) && !inList.has(i.id)).length : 0,
+    latest: latestBatch(),
+    mine: myCurrentDate(),
+    toAnswer: state.swaps.filter((w) => w.targetUid === me && w.status === "pending_colleague").length,
+    toDecide: admin ? state.swaps.filter((w) => w.status === "pending_admin" && (w.fromUid !== me || isOwner())).length : 0,
+    pendingPeople: admin ? state.users.filter((u) => u.status === "pending").length : 0,
+    nextEvent: upcomingEvents[0],
+    eventWaiting: state.eventItems.filter((i) => openEventIds.has(i.eventId) && i.status === "open" && remaining(i) > 0).length
+  };
+}
+
+function areas() {
+  const h = homeData();
+  const iHaveGuides = state.guides.some((g) => g.ownerUid === h.me);
+  const camboneOfSomeone = Object.values(state.links).some((l) => (l.cambones || []).includes(h.me));
+  return [
+    { id: "reposicao", href: "#reposicao", icon: ICON.cart, label: "Reposição", badge: h.takeCount, nav: true },
+    { id: "estoque", href: "#estoque", icon: ICON.box, label: "Estoque", badge: h.alertCount, nav: true, show: h.admin },
+    { id: "limpeza", href: "#limpeza", icon: ICON.clean, label: "Escala de limpeza", badge: h.admin ? h.toDecide : (h.latest && !h.mine ? 1 : 0) + h.toAnswer, nav: true },
+    { id: "giras", href: "#giras", icon: ICON.star, label: "Giras", badge: h.eventWaiting, nav: true },
+    { id: "guias", href: "#guias", icon: ICON.guide, label: "Meus guias", sub: "Suas entidades", show: h.admin || isMediumUser(state.profile) || iHaveGuides },
+    { id: "meumedium", href: "#meumedium", icon: ICON.heart, label: h.admin ? "Guias dos médiuns" : "Meu médium", sub: "Somente leitura", show: h.admin || camboneOfSomeone },
+    { id: "curimba", href: "#curimba", icon: ICON.drum, label: "Curimba", sub: "Saudar os guias da gira", show: isCurimba() },
+    { id: "pontos", href: "#pontos", icon: ICON.note, label: "Pontos", sub: "Letras dos pontos" },
+    { id: "pessoas", href: "#pessoas", icon: ICON.people, label: "Pessoas", sub: h.admin ? "Cadastros, hierarquia e cambones" : "Membros da casa", badge: h.pendingPeople }
+  ].filter((a) => a.show !== false);
+}
+
+function avisos() {
+  const h = homeData();
+  const list = [];
+  const add = (tone, text, href) => list.push({ tone, text, href });
+  const plural = (n, um, varios) => (n === 1 ? "1 " + um : n + " " + varios);
+  if (h.pendingPeople) add("blue", plural(h.pendingPeople, "cadastro aguardando aprovação", "cadastros aguardando aprovação"), "#pessoas");
+  if (h.toDecide) add("blue", plural(h.toDecide, "pedido de troca espera sua decisão", "pedidos de troca esperam sua decisão"), "#limpeza");
+  if (h.toAnswer) add("blue", plural(h.toAnswer, "pedido de troca espera sua resposta", "pedidos de troca esperam sua resposta"), "#limpeza");
+  if (h.latest && !h.mine) add("amber", "Escolha sua data de limpeza (obrigatório)", "#limpeza");
+  else if (h.mine) add("green", "Sua limpeza: " + dayLabel(h.mine), "#limpeza");
+  if (h.alertCount) add("amber", plural(h.alertCount, "item abaixo do mínimo, fora da lista de reposição", "itens abaixo do mínimo, fora da lista de reposição"), "#reposicao");
+  if (h.takeCount) add("yellow", plural(h.takeCount, "item da reposição espera alguém assumir", "itens da reposição esperam alguém assumir"), "#reposicao");
+  if (h.nextEvent) {
+    add("yellow", "Próxima gira: " + h.nextEvent.name + " · " + dayLabel(h.nextEvent) + (h.eventWaiting ? " · " + plural(h.eventWaiting, "pedido espera alguém", "pedidos esperam alguém") : ""), "#giras");
+  }
+  return list;
+}
+
+function homeView() {
+  const tone = { blue: "var(--blue)", amber: "var(--amber)", green: "var(--green)", yellow: "var(--yellow)" };
+  const items = avisos();
+  const avisosHtml = items.length
+    ? `<div class="avisos">${items.map((a) => `<a class="aviso" href="${a.href}"><span class="dot" style="background:${tone[a.tone]}"></span><span class="grow">${esc(a.text)}</span><span class="go" aria-hidden="true">›</span></a>`).join("")}</div>`
+    : `<div class="card soft"><p class="text">Tudo em dia por aqui.</p></div>`;
+  const tiles = areas().map((a) => `<a class="tile" href="${a.href}"><span class="ti">${a.icon}</span>${esc(a.label)}${a.badge ? `<span class="bd" aria-label="${a.badge} pendentes">${a.badge}</span>` : ""}</a>`).join("");
+  return `<div class="screen">
+    ${header("Olá, " + state.profile.short)}
+    <main class="main">
+      <div class="label">AVISOS</div>
+      ${avisosHtml}
+      <div class="label" style="margin-top:6px">ÁREAS</div>
+      <div class="tiles">${tiles}</div>
+    </main>
+    ${nav("inicio")}
+  </div>`;
+}
+
+/* ---- Guias (só os meus) e Meu médium ------------------------------ */
+function guidesView() {
+  const me = state.user.uid;
+  const mine = state.guides.filter((g) => g.ownerUid === me).sort(sortG);
+  const body = `<div class="label">MEUS GUIAS (${mine.length})</div>` + (mine.length
+    ? mine.map((g) => guideCard(g, true)).join("")
+    : `<div class="card soft"><p class="text">Você ainda não cadastrou nenhum guia. Toque em Novo guia para começar.</p></div>`);
+  return `<div class="screen">
+    ${header("Meus guias", `<a class="btn gold small" href="#guia">${ICON.plus}Novo guia</a>`)}
+    <main class="main">${body}</main>
+    ${nav("guias")}
+  </div>`;
+}
+
+function myMediumView() {
+  const me = state.user.uid;
+  const admin = isAdmin();
+  const ids = new Set();
+  if (admin) {
+    state.users.filter((u) => u.status === "approved" && isMediumUser(u)).forEach((u) => ids.add(u.uid));
+    state.guides.forEach((g) => ids.add(g.ownerUid));
+  } else {
+    Object.entries(state.links).forEach(([m, l]) => { if ((l.cambones || []).includes(me)) ids.add(m); });
+  }
+  const mediums = [...ids].map(userById).filter(Boolean).sort(byName);
+  if (!mediums.some((m) => m.uid === state.mmSel)) state.mmSel = mediums[0] ? mediums[0].uid : null;
+  const sel = mediums.find((m) => m.uid === state.mmSel);
+  const chips = mediums.length > 1
+    ? `<div class="chips" role="group" aria-label="Escolher médium">${mediums.map((m) => `<button class="chipbtn" data-action="pick-medium" data-uid="${esc(m.uid)}" aria-pressed="${m.uid === state.mmSel}">${esc(m.name)}</button>`).join("")}</div>`
+    : "";
+  let body;
+  if (!sel) {
+    body = `<div class="card soft"><p class="text">${admin ? "Nenhum guia cadastrado ainda." : "Você ainda não foi associado a nenhum médium. Fale com um administrador."}</p></div>`;
+  } else {
+    const list = state.guides.filter((g) => g.ownerUid === sel.uid).sort(sortG);
+    body = `<p class="sub">Somente leitura. Quem edita estes guias é ${esc(sel.name)}.</p>` + (list.length
+      ? list.map((g) => guideCard(g, false)).join("")
+      : `<div class="card soft"><p class="text">${esc(sel.name)} ainda não cadastrou guias.</p></div>`);
+  }
+  const sub = sel ? (mediums.length === 1 ? "Guias de " + sel.name : "Somente leitura") : "";
+  return `<div class="screen">
+    ${header(admin ? "Guias dos médiuns" : "Meu médium", "", sub)}
+    ${chips}
+    <main class="main">${body}</main>
+    ${nav("meumedium")}
+  </div>`;
+}
+
+/* ---- Curimba ------------------------------------------------------- */
+function curimbaView() {
+  const byCat = {};
+  state.guides.forEach((g) => { (byCat[g.category] = byCat[g.category] || []).push(g); });
+  const cats = CATS.filter((c) => byCat[c.id]);
+  if (state.curSel && !byCat[state.curSel]) state.curSel = "";
+  const chips = cats.map((c) => `<button class="cchip" data-action="pick-curimba" data-cat="${c.id}" aria-pressed="${state.curSel === c.id}">${catIcon(c, 38)}<span>${esc(c.label)} <span class="n">${byCat[c.id].length}</span></span></button>`).join("");
+  let body;
+  if (!cats.length) {
+    body = `<div class="card soft"><p class="text">Ainda não há guias cadastrados.</p></div>`;
+  } else if (!state.curSel) {
+    body = `<div class="card soft"><p class="text">Toque na linhagem que está na gira para ver o médium e o guia.</p></div>`;
+  } else {
+    const cat = CAT_BY_ID[state.curSel];
+    const list = byCat[state.curSel].slice().sort((a, b) =>
+      String(nameOf(a.ownerUid)).localeCompare(String(nameOf(b.ownerUid)), "pt-BR", { sensitivity: "base" }) || sortG(a, b));
+    body = `<div class="row">
+        <div class="grow"><p class="title">${esc(cat.label)}</p><p class="sub">${list.length} ${list.length === 1 ? "guia" : "guias"}</p></div>
+        <button class="btn outline small" data-action="goto-points" data-cat="${cat.id}">Pontos de ${esc(cat.label)}</button>
+      </div>`
+      + list.map((g) => `<div class="bigcard" style="border-left-color:${cat.fg}"><p class="big-guide">${esc(g.name)}</p><p class="big-medium">${esc(nameOf(g.ownerUid))}</p></div>`).join("");
+  }
+  return `<div class="screen">
+    ${header("Curimba", "", "Médium e guia de cada linhagem")}
+    <div class="cbar" role="group" aria-label="Linhagem na gira">${chips}</div>
+    <main class="main">${body}</main>
+    ${nav("curimba")}
+  </div>`;
+}
+
+/* ---- Pontos (letras) ----------------------------------------------- */
+const ptCanEdit = () => isAdmin() || isCurimba();
+const ptSorted = () => state.points.slice().sort((a, b) => String(a.title).localeCompare(String(b.title), "pt-BR", { sensitivity: "base" }));
+function ptFiltered() {
+  const q = norm(state.ptQuery);
+  return ptSorted().filter((p) =>
+    (state.ptCat === "all" || (state.ptCat === "_" ? !p.category : p.category === state.ptCat))
+    && (!q || norm(p.title).includes(q) || norm(p.lyrics).includes(q)));
+}
+function ptListHtml() {
+  if (!state.pointsLoaded) return `<p class="sub">Carregando pontos…</p>`;
+  const list = ptFiltered();
+  if (!list.length) return `<div class="card soft"><p class="text">${state.points.length ? "Nenhum ponto encontrado." : "Nenhum ponto cadastrado ainda."}</p></div>`;
+  return `<p class="sub">${list.length} ${list.length === 1 ? "ponto" : "pontos"}</p><div>${list.map((p) => {
+    const cat = CAT_BY_ID[p.category];
+    return `<a class="prow" href="#ponto/${esc(p.id)}"><span class="grow"><span class="name" style="display:block">${esc(p.title)}</span>${cat ? `<span class="sub" style="display:block">${esc(cat.label)}</span>` : ""}</span><span aria-hidden="true" style="color:var(--muted);font-size:18px">›</span></a>`;
+  }).join("")}</div>`;
+}
+
+function pointsView() {
+  const used = CATS.filter((c) => c.id === state.ptCat || state.points.some((p) => p.category === c.id));
+  const hasNone = state.points.some((p) => !p.category);
+  const chip = (v, label) => `<button class="chipbtn" data-action="pt-cat" data-cat="${esc(v)}" aria-pressed="${state.ptCat === v}">${esc(label)}</button>`;
+  const canEdit = ptCanEdit();
+  return `<div class="screen">
+    ${header("Pontos", canEdit ? `<a class="btn gold small" href="#editar-ponto">${ICON.plus}Novo</a>` : "", "Letras dos pontos")}
+    <div class="chips" role="group" aria-label="Filtrar por linhagem">${chip("all", "Todos")}${used.map((c) => chip(c.id, c.label)).join("")}${hasNone ? chip("_", "Sem linhagem") : ""}</div>
+    <main class="main">
+      <label for="pt-q" style="position:absolute;left:-9999px">Buscar pontos</label>
+      <input class="input" type="search" id="pt-q" data-keep autocomplete="off" placeholder="Buscar por título ou trecho da letra" value="${esc(state.ptQuery)}">
+      ${canEdit ? `<a class="btn outline small" href="#importar" style="align-self:flex-start">Importar vários pontos</a>` : ""}
+      <div id="pt-list">${ptListHtml()}</div>
+    </main>
+    ${nav("pontos")}
+  </div>`;
+}
+
+function pointReaderView(id) {
+  const p = state.points.find((x) => x.id === id);
+  if (!p) {
+    if (!state.pointsLoaded) return loadingScreen();
+    return `<div class="screen">${header("Ponto")}<main class="main"><div class="card soft"><p class="text">Este ponto não foi encontrado.</p></div>
+      <a class="btn outline" href="#pontos">Voltar aos pontos</a></main>${nav("pontos")}</div>`;
+  }
+  const list = ptFiltered();
+  const idx = list.findIndex((x) => x.id === id);
+  const prev = idx > 0 ? list[idx - 1] : null;
+  const next = idx >= 0 && idx < list.length - 1 ? list[idx + 1] : null;
+  const cat = CAT_BY_ID[p.category];
+  return `<div class="screen">
+    ${header(p.title, ptCanEdit() ? `<a class="iconbtn" href="#editar-ponto/${esc(p.id)}" aria-label="Editar ponto">${ICON.pencil}</a>` : "", cat ? cat.label : "Ponto")}
+    <main class="main">
+      <div class="btns" style="align-items:center">
+        <button class="btn ghost small" data-action="font" data-dir="-1" aria-label="Diminuir a letra">A−</button>
+        <button class="btn ghost small" data-action="font" data-dir="1" aria-label="Aumentar a letra">A+</button>
+        <span class="grow"></span>
+        <a class="btn link" href="#pontos">Lista</a>
+      </div>
+      <div class="lyrics" style="font-size:${state.ptFont}px">${esc(p.lyrics)}</div>
+      <div class="btns">
+        ${prev ? `<a class="btn outline small grow" href="#ponto/${esc(prev.id)}">← Anterior</a>` : `<span class="grow"></span>`}
+        ${next ? `<a class="btn outline small grow" href="#ponto/${esc(next.id)}">Próximo →</a>` : `<span class="grow"></span>`}
+      </div>
+    </main>
+    ${nav("ponto")}
+  </div>`;
+}
+
+function catSelectOptions(selected) {
+  return `<option value="">Sem linhagem</option>` +
+    `<optgroup label="Caboclos">${CATS.filter((c) => c.kind === "caboclo").map((c) => `<option value="${c.id}"${c.id === selected ? " selected" : ""}>${esc(c.label)}</option>`).join("")}</optgroup>` +
+    `<optgroup label="Guias de consulta">${CATS.filter((c) => c.kind === "consulta").map((c) => `<option value="${c.id}"${c.id === selected ? " selected" : ""}>${esc(c.label)}</option>`).join("")}</optgroup>`;
+}
+
+function pointFormView(id) {
+  if (!ptCanEdit()) return homeView();
+  const existing = id ? state.points.find((p) => p.id === id) : null;
+  if (id && !existing) {
+    if (!state.pointsLoaded) return loadingScreen();
+    return `<div class="screen">${header("Ponto")}<main class="main"><div class="card soft"><p class="text">Este ponto não foi encontrado.</p></div>
+      <a class="btn outline" href="#pontos">Voltar aos pontos</a></main>${nav("pontos")}</div>`;
+  }
+  const p = existing || { title: "", category: state.ptCat !== "all" && state.ptCat !== "_" ? state.ptCat : "", lyrics: "" };
+  return `<div class="screen">
+    ${header(existing ? "Editar ponto" : "Novo ponto")}
+    <form data-form="point" data-id="${esc(id || "")}" novalidate style="flex:1;min-height:0;display:flex;flex-direction:column">
+      <div class="main">
+        <div class="field">
+          <label for="p-title">Título</label>
+          <input class="input" id="p-title" name="title" maxlength="100" autocomplete="off" placeholder="Ex.: Ponto de abertura" value="${esc(p.title)}">
+        </div>
+        <div class="field">
+          <label for="p-cat">Linhagem</label>
+          <select class="input" id="p-cat" name="category">${catSelectOptions(p.category)}</select>
+        </div>
+        <div class="field">
+          <label for="p-lyrics">Letra</label>
+          <textarea class="input" id="p-lyrics" name="lyrics" maxlength="5000" style="min-height:260px" placeholder="Cole ou escreva a letra aqui">${esc(p.lyrics)}</textarea>
+        </div>
+        <div id="point-err" class="err" role="alert" hidden></div>
+        ${existing ? `<button type="button" class="btn link" style="align-self:flex-start" data-action="delete-point" data-id="${esc(id)}">Excluir este ponto</button>` : ""}
+      </div>
+      <div class="sticky-actions">
+        <a class="btn ghost grow" href="${existing ? "#ponto/" + esc(id) : "#pontos"}">Cancelar</a>
+        <button class="btn primary" type="submit" style="flex:1.6">Salvar ponto</button>
+      </div>
+    </form>
+  </div>`;
+}
+
+// Lê o texto colado e separa os pontos.
+// Formato 1: cada ponto começa com uma linha "# Título" (ou "# Título | Linhagem").
+// Formato 2: pontos separados por uma linha com "---"; a primeira linha de cada bloco é o título.
+function catByText(t) {
+  const n = norm(t).replace(/[^a-z0-9]/g, "");
+  return CATS.find((c) => c.id.replace(/[^a-z0-9]/g, "") === n || norm(c.label).replace(/[^a-z0-9]/g, "") === n);
+}
+function parsePoints(text, defaultCat) {
+  const lines = String(text || "").replace(/\r/g, "").split("\n");
+  const blocks = [];
+  if (lines.some((l) => /^\s*#\s*\S/.test(l))) {
+    let cur = null;
+    lines.forEach((l) => {
+      const m = l.match(/^\s*#\s*(.+?)\s*$/);
+      if (m) { cur = { head: m[1], body: [] }; blocks.push(cur); } else if (cur) { cur.body.push(l); }
+    });
+  } else {
+    let cur = [];
+    const flush = () => {
+      const first = cur.findIndex((x) => x.trim());
+      if (first >= 0) blocks.push({ head: cur[first].trim(), body: cur.slice(first + 1) });
+      cur = [];
+    };
+    lines.forEach((l) => { if (/^\s*-{3,}\s*$/.test(l)) flush(); else cur.push(l); });
+    flush();
+  }
+  const out = { points: [], ignored: 0, unknownCats: [] };
+  blocks.forEach((b) => {
+    let title = b.head;
+    let category = defaultCat || "";
+    const parts = b.head.split("|");
+    if (parts.length > 1) {
+      title = parts[0].trim();
+      const found = catByText(parts.slice(1).join("|"));
+      if (found) category = found.id; else if (parts.slice(1).join("|").trim()) out.unknownCats.push(parts.slice(1).join("|").trim());
+    }
+    const lyrics = b.body.join("\n").trim();
+    if (!title || !lyrics) { out.ignored++; return; }
+    out.points.push({ title: title.slice(0, 100), category, lyrics: lyrics.slice(0, 5000) });
+  });
+  return out;
+}
+function importSummaryHtml(text, defaultCat) {
+  if (!String(text || "").trim()) return "Cole os pontos acima para ver quantos foram encontrados.";
+  const r = parsePoints(text, defaultCat);
+  let h = `<strong>${r.points.length}</strong> ${r.points.length === 1 ? "ponto encontrado" : "pontos encontrados"}`;
+  if (r.points.length) h += ": " + r.points.slice(0, 4).map((p) => esc(p.title)).join(", ") + (r.points.length > 4 ? "…" : "");
+  if (r.ignored) h += `. ${r.ignored} sem título ou sem letra, será ignorado.`;
+  if (r.unknownCats.length) h += `. Linhagem não reconhecida: ${esc([...new Set(r.unknownCats)].join(", "))} (ficará com a linhagem padrão).`;
+  return h;
+}
+
+function importView() {
+  if (!ptCanEdit()) return homeView();
+  return `<div class="screen">
+    ${header("Importar pontos", "", "Vários de uma vez")}
+    <form data-form="import" novalidate style="flex:1;min-height:0;display:flex;flex-direction:column">
+      <div class="main">
+        <div class="card soft">
+          <div class="label">COMO COLAR</div>
+          <p class="text">Cada ponto começa com uma linha que tem # e o título, seguida da letra. Para indicar a linhagem de um ponto, escreva depois do título: # Título | Oxóssi.</p>
+          <pre style="margin:0;font-family:inherit;font-size:13px;font-weight:600;background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:10px;white-space:pre-wrap"># Ponto de abertura | Oxóssi
+Primeira linha da letra
+Segunda linha da letra
+
+# Outro ponto
+Letra do outro ponto</pre>
+          <p class="sub">Se preferir, separe os pontos com uma linha só de três traços (---). Nesse caso, a primeira linha de cada bloco é o título.</p>
+        </div>
+        <div class="field">
+          <label for="imp-cat">Linhagem padrão (para os pontos sem linhagem indicada)</label>
+          <select class="input" id="imp-cat" name="category">${catSelectOptions("")}</select>
+        </div>
+        <div class="field">
+          <label for="imp-text">Pontos</label>
+          <textarea class="input" id="imp-text" name="bulk" style="min-height:240px" placeholder="Cole aqui os pontos"></textarea>
+        </div>
+        <p class="sub" id="import-count" aria-live="polite">${importSummaryHtml("", "")}</p>
+        <div id="import-err" class="err" role="alert" hidden></div>
+      </div>
+      <div class="sticky-actions">
+        <a class="btn ghost grow" href="#pontos">Cancelar</a>
+        <button class="btn primary" type="submit" style="flex:1.6">Importar pontos</button>
+      </div>
+    </form>
+  </div>`;
+}
+
 /* ---- Mais ---------------------------------------------------------- */
 function moreView() {
-  const entry = (href, icon, title, sub) => `<a class="card" href="${href}" style="text-decoration:none;color:inherit;flex-direction:row;align-items:center;gap:12px;min-height:64px">
-    <span style="color:var(--red);flex:none">${icon}</span>
-    <span class="grow"><span class="name" style="display:block">${title}</span><span class="sub" style="display:block">${sub}</span></span></a>`;
+  const entry = (a) => `<a class="card" href="${a.href}" style="text-decoration:none;color:inherit;flex-direction:row;align-items:center;gap:12px;min-height:64px">
+    <span style="color:var(--red);flex:none">${a.icon}</span>
+    <span class="grow"><span class="name" style="display:block">${esc(a.label)}</span><span class="sub" style="display:block">${esc(a.sub || "")}</span></span>
+    ${a.badge ? `<span class="chip count" style="background:var(--red)">${a.badge}</span>` : ""}</a>`;
+  const p = state.profile;
   return `<div class="screen">
     ${header("Mais", "", "Outras áreas do app")}
     <main class="main">
-      ${entry("#guias", ICON.star, "Guias", "Entidades dos médiuns e dos cambones")}
-      ${entry("#pessoas", ICON.people, "Pessoas", isAdmin() ? "Cadastros, hierarquia e cambones" : "Membros da casa")}
+      ${areas().filter((a) => !a.nav).map(entry).join("")}
+      <form data-form="alias" class="card" novalidate>
+        <div class="label">COMO VOCÊ APARECE NO APP</div>
+        <label for="alias-self" style="position:absolute;left:-9999px">Seu nome no terreiro</label>
+        <input class="input" id="alias-self" name="alias" data-keep maxlength="60" autocomplete="off" placeholder="${esc(p.googleName)}" value="${esc(p.alias || "")}">
+        <p class="sub">Nome da sua conta Google: ${esc(p.googleName)}. Deixe em branco para usar esse nome.</p>
+        <button class="btn outline small" type="submit">Salvar nome</button>
+      </form>
       <button class="btn ghost" data-action="logout">Sair da conta</button>
     </main>
     ${nav("mais")}
@@ -1604,6 +1896,12 @@ function screen() {
   if (r.view === "giras") return eventsView();
   if (r.view === "gira") return isAdmin() ? eventFormView(r.id) : homeView();
   if (r.view === "mais") return moreView();
+  if (r.view === "meumedium") return (isAdmin() || Object.values(state.links).some((l) => (l.cambones || []).includes(state.user.uid))) ? myMediumView() : homeView();
+  if (r.view === "curimba") return isCurimba() ? curimbaView() : homeView();
+  if (r.view === "pontos") return pointsView();
+  if (r.view === "ponto") return pointReaderView(r.id);
+  if (r.view === "pontoform") return pointFormView(r.id);
+  if (r.view === "importar") return importView();
   if (r.view === "data") return isAdmin() ? cleaningFormView(r.id) : homeView();
   if (r.view === "presenca") return isAdmin() ? presenceView() : homeView();
   return homeView();
@@ -1621,9 +1919,10 @@ function isTyping() {
 }
 
 function render() {
+  ensurePoints();
   if (isTyping()) { renderPending = true; return; }
   // Formulário de guia aberto: não apaga o que a pessoa já digitou.
-  if (state.user && isApproved() && document.querySelector('form[data-form="guide"], form[data-form="item"], form[data-form="cleaning"], form[data-form="event"]') && render.lastHash === location.hash) {
+  if (state.user && isApproved() && document.querySelector('form[data-form="guide"], form[data-form="item"], form[data-form="cleaning"], form[data-form="event"], form[data-form="point"], form[data-form="import"], form[data-form="alias"]') && render.lastHash === location.hash) {
     renderPending = false;
     return;
   }
@@ -1632,6 +1931,23 @@ function render() {
   const main = document.querySelector(".main");
   if (main && render.lastHash !== location.hash) { main.scrollTop = 0; }
   render.lastHash = location.hash;
+  if (route().view === "curimba") {
+    const on = document.querySelector('.cchip[aria-pressed="true"]');
+    if (on && on.scrollIntoView) on.scrollIntoView({ inline: "center", block: "nearest" });
+  }
+}
+function forceRender() { render.lastHash = null; render(); }
+
+// Os pontos só são baixados quando alguém abre a tela de pontos.
+function ensurePoints() {
+  if (state.pointsStarted || !state.user || !isApproved()) return;
+  if (!["pontos", "ponto", "pontoform", "importar"].includes(route().view)) return;
+  state.pointsStarted = true;
+  dataUnsubs.push(onSnapshot(collection(db, "points"), (snap) => {
+    state.points = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+    state.pointsLoaded = true;
+    render();
+  }, fatal));
 }
 
 document.addEventListener("focusout", () => {
@@ -1661,6 +1977,9 @@ function stopData() {
   swapUnsubs.forEach((u) => u());
   swapUnsubs.clear();
   swapSnaps.clear();
+  state.points = [];
+  state.pointsStarted = false;
+  state.pointsLoaded = false;
   state.events = [];
   state.eventItems = [];
   state.cleanings = [];
@@ -1713,7 +2032,7 @@ function syncGuides() {
   if (!isApproved()) return;
   const uid = state.user.uid;
   const wanted = new Set();
-  if (isAdmin()) {
+  if (isAdmin() || isCurimba()) {
     wanted.add("all");
   } else {
     wanted.add("own");
@@ -1758,7 +2077,7 @@ function startData() {
   if (!key) return;
 
   dataUnsubs.push(onSnapshot(collection(db, "users"), (snap) => {
-    state.users = snap.docs.map((d) => ({ uid: d.id, ...d.data() }));
+    state.users = snap.docs.map((d) => withDisplayName(d.id, d.data()));
     render();
   }, fatal));
 
@@ -1827,9 +2146,10 @@ function startData() {
 
 function startSession(user) {
   sessionUnsubs.push(onSnapshot(doc(db, "users", user.uid), (snap) => {
-    state.profile = snap.exists() ? { uid: snap.id, ...snap.data() } : null;
+    state.profile = snap.exists() ? withDisplayName(snap.id, snap.data()) : null;
     state.loading = false;
     startData();
+    syncGuides();
     render();
   }, fatal));
   sessionUnsubs.push(onSnapshot(doc(db, "contacts", user.uid), (snap) => {
@@ -1930,6 +2250,79 @@ async function saveLinks(mediumUid, cambones, okMsg) {
   try {
     await setDoc(doc(db, "links", mediumUid), { cambones, updatedAt: serverTimestamp() });
     if (okMsg) toast(okMsg);
+  } catch (e) {
+    toast(errMsg(e));
+  }
+}
+
+async function savePoint(form) {
+  const data = new FormData(form);
+  const id = form.dataset.id;
+  const title = String(data.get("title") || "").trim();
+  const category = String(data.get("category") || "");
+  const lyrics = String(data.get("lyrics") || "").trim();
+  const errEl = document.getElementById("point-err");
+  const fail = (msg) => { errEl.textContent = msg; errEl.hidden = false; errEl.scrollIntoView({ block: "nearest" }); };
+  if (!title) return fail("Escreva o título do ponto.");
+  if (!lyrics) return fail("Escreva a letra do ponto.");
+  errEl.hidden = true;
+  const payload = { title: title.slice(0, 100), category: CAT_BY_ID[category] ? category : "", lyrics: lyrics.slice(0, 5000) };
+  const btn = form.querySelector('button[type="submit"]');
+  btn.disabled = true;
+  try {
+    if (id) {
+      await updateDoc(doc(db, "points", id), { ...payload, updatedAt: serverTimestamp() });
+      toast("Ponto salvo.");
+      location.hash = "#ponto/" + id;
+    } else {
+      const ref = await addDoc(collection(db, "points"), { ...payload, createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
+      toast("Ponto salvo.");
+      location.hash = "#ponto/" + ref.id;
+    }
+  } catch (e) {
+    btn.disabled = false;
+    fail(errMsg(e));
+  }
+}
+
+async function importPoints(form) {
+  const errEl = document.getElementById("import-err");
+  const fail = (msg) => { errEl.textContent = msg; errEl.hidden = false; errEl.scrollIntoView({ block: "nearest" }); };
+  if (!state.pointsLoaded) return fail("Aguarde um instante: os pontos existentes ainda estão carregando.");
+  const text = String(new FormData(form).get("bulk") || "");
+  const defCat = String(new FormData(form).get("category") || "");
+  const r = parsePoints(text, defCat);
+  if (!r.points.length) return fail("Nenhum ponto encontrado. Confira se cada ponto tem um título (linha com #) e uma letra.");
+  const key = (p) => norm(p.title) + "|" + p.category;
+  const seen = new Set(state.points.map(key));
+  const fresh = [];
+  let dup = 0;
+  r.points.forEach((p) => { if (seen.has(key(p))) dup++; else { seen.add(key(p)); fresh.push(p); } });
+  if (!fresh.length) return fail("Todos os " + r.points.length + " pontos já estão cadastrados.");
+  if (!confirm("Importar " + fresh.length + (fresh.length === 1 ? " ponto?" : " pontos?") + (dup ? " " + dup + " já existe(m) e será(ão) ignorado(s)." : ""))) return;
+  errEl.hidden = true;
+  const btn = form.querySelector('button[type="submit"]');
+  btn.disabled = true;
+  try {
+    for (let i = 0; i < fresh.length; i += 400) {
+      const batch = writeBatch(db);
+      fresh.slice(i, i + 400).forEach((p) => batch.set(doc(collection(db, "points")), { ...p, createdAt: serverTimestamp(), updatedAt: serverTimestamp() }));
+      await batch.commit();
+    }
+    toast(fresh.length + (fresh.length === 1 ? " ponto importado." : " pontos importados."));
+    location.hash = "#pontos";
+  } catch (e) {
+    btn.disabled = false;
+    fail(errMsg(e));
+  }
+}
+
+async function saveAlias(form) {
+  const alias = String(new FormData(form).get("alias") || "").trim().slice(0, 60);
+  try {
+    await updateDoc(doc(db, "users", state.user.uid), { alias });
+    toast(alias ? "Nome salvo." : "Voltou a usar o nome do Google.");
+    forceRender();
   } catch (e) {
     toast(errMsg(e));
   }
@@ -2303,7 +2696,7 @@ document.addEventListener("click", (ev) => {
       addDoc(collection(db, "swaps"), {
         type: "swap", fromUid: me, cleaningId: mine.id, targetUid, targetCleaningId,
         reason: "", status: "pending_colleague", createdAt: serverTimestamp()
-      }).then(() => { state.swapPanel = null; toast("Pedido enviado para " + firstName(nameOf(targetUid)) + "."); render(); })
+      }).then(() => { state.swapPanel = null; toast("Pedido enviado para " + shortName(userById(targetUid)) + "."); render(); })
         .catch((e) => toast(errMsg(e)));
       break;
     }
@@ -2397,6 +2790,25 @@ document.addEventListener("click", (ev) => {
         .catch((e) => toast(errMsg(e)));
       break;
     }
+    case "pick-medium": state.mmSel = el.dataset.uid; render(); break;
+    case "pick-curimba":
+      state.curSel = el.dataset.cat; lsSet("curSel", state.curSel); render();
+      break;
+    case "goto-points": state.ptCat = el.dataset.cat; state.ptQuery = ""; location.hash = "#pontos"; break;
+    case "pt-cat": state.ptCat = el.dataset.cat; render(); break;
+    case "font":
+      state.ptFont = Math.max(14, Math.min(40, state.ptFont + 2 * Number(el.dataset.dir)));
+      lsSet("ptFont", String(state.ptFont));
+      render();
+      break;
+    case "delete-point": {
+      const p = state.points.find((x) => x.id === el.dataset.id);
+      if (!p || !confirm("Excluir o ponto " + p.title + "? Isso não pode ser desfeito.")) break;
+      deleteDoc(doc(db, "points", p.id))
+        .then(() => { toast("Ponto excluído."); location.hash = "#pontos"; })
+        .catch((e) => toast(errMsg(e)));
+      break;
+    }
     case "pick-cat": {
       const form = el.closest("form");
       form.querySelector('input[name="category"]').value = el.dataset.cat;
@@ -2424,6 +2836,22 @@ document.addEventListener("submit", (ev) => {
   if (form.dataset.form === "item") saveItem(form);
   if (form.dataset.form === "cleaning") saveCleaning(form);
   if (form.dataset.form === "event") saveEvent(form);
+  if (form.dataset.form === "point") savePoint(form);
+  if (form.dataset.form === "import") importPoints(form);
+  if (form.dataset.form === "alias") saveAlias(form);
+});
+
+document.addEventListener("input", (ev) => {
+  const el = ev.target;
+  if (el.id === "pt-q") {
+    state.ptQuery = el.value;
+    const box = document.getElementById("pt-list");
+    if (box) box.innerHTML = ptListHtml();
+  } else if (el.name === "bulk") {
+    const box = document.getElementById("import-count");
+    const cat = document.getElementById("imp-cat");
+    if (box) box.innerHTML = importSummaryHtml(el.value, cat ? cat.value : "");
+  }
 });
 
 document.addEventListener("change", (ev) => {
@@ -2436,6 +2864,16 @@ document.addEventListener("change", (ev) => {
     updateDoc(doc(db, "items", el.dataset.qty), { quantity: n, updatedAt: serverTimestamp() })
       .then(() => toast("Quantidade salva."))
       .catch((e) => toast(errMsg(e)));
+    return;
+  }
+  if (el.classList && el.classList.contains("cur-toggle")) {
+    const nm = userById(el.dataset.uid)?.name || "A pessoa";
+    updateUser(el.dataset.uid, { curimba: el.checked },
+      el.checked ? nm + " agora é curimba." : nm + " deixou de ser curimba.");
+    return;
+  }
+  if (el.classList && el.classList.contains("alias")) {
+    updateUser(el.dataset.uid, { alias: el.value.trim().slice(0, 60) }, "Nome salvo.");
     return;
   }
   if (el.classList && el.classList.contains("med-toggle")) {
